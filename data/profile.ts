@@ -173,11 +173,11 @@ export const profile: Profile = {
 
   // Direct Live App / Demo Links for projects
   projectLiveUrls: {
-    "techfest-3d": "https://github.com/rajaryan2204/techfest-3d",
-    "arogyadesk-sih2026": "https://github.com/rajaryan2204/arogyadesk-sih2026",
+    "techfest-3d": "https://techfest-3d-pi.vercel.app",
+    "arogyadesk-sih2026": "https://patient-case-taking-app.vercel.app",
     "sliet_hostel_hub": "https://github.com/rajaryan2204/sliet_hostel_hub",
-    "interviewx-ai": "https://interviewx-ai-one.vercel.app/",
-    "slietvoice": "https://slietvoice.vercel.app",
+    "interviewx-ai": "https://interviewx-ai-one.vercel.app",
+    "slietvoice": "https://www.slietvoice.in",
     "VisionX": "https://github.com/rajaryan2204/VisionX",
     "SyncBridge": "https://github.com/rajaryan2204/SyncBridge",
     "RajJarvis": "https://github.com/rajaryan2204/RajJarvis",

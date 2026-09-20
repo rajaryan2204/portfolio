@@ -143,6 +143,10 @@ export default function ResumePage() {
                   <span className="text-neutral-400 font-normal font-mono text-xs">| Next.js, Three.js, React Three Fiber, GSAP</span>
                 </h3>
                 <div className="flex items-center gap-2 text-xs font-mono">
+                  <a href="https://techfest-3d-pi.vercel.app" target="_blank" rel="noopener noreferrer" className="text-neutral-700 dark:text-neutral-300 underline">
+                    Live Demo ↗
+                  </a>
+                  <span>•</span>
                   <a href="https://github.com/rajaryan2204/techfest-3d" target="_blank" rel="noopener noreferrer" className="text-neutral-700 dark:text-neutral-300 underline">
                     Source Code ↗
                   </a>
@@ -162,6 +166,10 @@ export default function ResumePage() {
                   <span className="text-neutral-400 font-normal font-mono text-xs">| Next.js, Indic Voice NLP, AYUSH + Modern Triage</span>
                 </h3>
                 <div className="flex items-center gap-2 text-xs font-mono">
+                  <a href="https://patient-case-taking-app.vercel.app" target="_blank" rel="noopener noreferrer" className="text-neutral-700 dark:text-neutral-300 underline">
+                    Live Demo ↗
+                  </a>
+                  <span>•</span>
                   <a href="https://github.com/rajaryan2204/arogyadesk-sih2026" target="_blank" rel="noopener noreferrer" className="text-neutral-700 dark:text-neutral-300 underline">
                     Source Code ↗
                   </a>
@@ -200,7 +208,7 @@ export default function ResumePage() {
                   <span className="text-neutral-400 font-normal font-mono text-xs">| Next.js 15, FastAPI, Python, PostgreSQL, Docker</span>
                 </h3>
                 <div className="flex items-center gap-2 text-xs font-mono">
-                  <a href="https://interviewx-ai-one.vercel.app/" target="_blank" rel="noopener noreferrer" className="text-neutral-700 dark:text-neutral-300 underline">
+                  <a href="https://interviewx-ai-one.vercel.app" target="_blank" rel="noopener noreferrer" className="text-neutral-700 dark:text-neutral-300 underline">
                     Live Demo ↗
                   </a>
                 </div>
@@ -219,7 +227,7 @@ export default function ResumePage() {
                   <span className="text-neutral-400 font-normal font-mono text-xs">| Next.js, TypeScript, Prisma, PostgreSQL</span>
                 </h3>
                 <div className="flex items-center gap-2 text-xs font-mono">
-                  <a href="https://slietvoice.vercel.app" target="_blank" rel="noopener noreferrer" className="text-neutral-700 dark:text-neutral-300 underline">
+                  <a href="https://www.slietvoice.in" target="_blank" rel="noopener noreferrer" className="text-neutral-700 dark:text-neutral-300 underline">
                     Live Demo ↗
                   </a>
                 </div>

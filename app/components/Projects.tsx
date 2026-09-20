@@ -38,7 +38,7 @@ const CORE_FEATURED_PROJECTS = [
     description:
       "Interactive 3D WebGL portal engineered with Next.js, React Three Fiber, Three.js, and GSAP featuring cinematic Earth/Mist/Ring viewports, dynamic scroll animations, and event management.",
     highlights: ["Three.js & R3F 3D Canvas", "GSAP Scroll Timelines", "Techfest Events & Workshops", "Tailwind CSS v4 & Next.js"],
-    liveUrl: "https://github.com/rajaryan2204/techfest-3d",
+    liveUrl: "https://techfest-3d-pi.vercel.app",
     githubUrl: "https://github.com/rajaryan2204/techfest-3d",
     lang: "TypeScript / Three.js",
   },
@@ -52,7 +52,7 @@ const CORE_FEATURED_PROJECTS = [
     description:
       "Multilingual First-Mile Clinical Intake & Decision-Support System developed for Smart India Hackathon 2026 (PS 26047 · Ministry of Ayush & AIIA), featuring 13 Indic voice inputs, AYUSH + Modern triage, and ABDM FHIR R4 standards.",
     highlights: ["SIH 2026 (Ministry of Ayush)", "13 Indic Voice Intake", "AYUSH & Modern Clinical Triage", "ABDM & FHIR R4 Compliant"],
-    liveUrl: "https://github.com/rajaryan2204/arogyadesk-sih2026",
+    liveUrl: "https://patient-case-taking-app.vercel.app",
     githubUrl: "https://github.com/rajaryan2204/arogyadesk-sih2026",
     lang: "TypeScript",
   },
@@ -80,7 +80,7 @@ const CORE_FEATURED_PROJECTS = [
     description:
       "Production-grade AI-powered SaaS platform with Next.js 15, FastAPI, and PostgreSQL for simulated coding & system design interviews with real-time speech evaluation and interactive scoring.",
     highlights: ["AI Coding & System Design Mocks", "Real-Time Speech Evaluation", "FastAPI & PostgreSQL Backend", "Interactive Scoring Matrix"],
-    liveUrl: "https://interviewx-ai-one.vercel.app/",
+    liveUrl: "https://interviewx-ai-one.vercel.app",
     githubUrl: "https://github.com/rajaryan2204/interviewx-ai",
     lang: "TypeScript / Python",
   },
@@ -94,7 +94,7 @@ const CORE_FEATURED_PROJECTS = [
     description:
       "Full-stack campus portal and voice-integrated student feedback platform engineered for SLIET college grievance management, anonymous reporting, and live campus polling.",
     highlights: ["Role-based grievance flow", "Anonymous reporting", "Live campus polls", "Verified news board"],
-    liveUrl: "https://slietvoice.vercel.app",
+    liveUrl: "https://www.slietvoice.in",
     githubUrl: "https://github.com/rajaryan2204/slietvoice",
     lang: "TypeScript",
   },

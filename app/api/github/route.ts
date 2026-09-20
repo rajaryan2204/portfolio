@@ -18,7 +18,7 @@ const CURATED_REPOSITORIES: GitHubRepository[] = [
     formattedDate: "Updated recently",
     fork: false,
     archived: false,
-    homepage: "https://github.com/rajaryan2204/techfest-3d",
+    homepage: "https://techfest-3d-pi.vercel.app",
   },
   {
     id: 101,
@@ -33,7 +33,7 @@ const CURATED_REPOSITORIES: GitHubRepository[] = [
     formattedDate: "Updated recently",
     fork: false,
     archived: false,
-    homepage: "https://github.com/rajaryan2204/arogyadesk-sih2026",
+    homepage: "https://patient-case-taking-app.vercel.app",
   },
   {
     id: 102,
@@ -63,7 +63,7 @@ const CURATED_REPOSITORIES: GitHubRepository[] = [
     formattedDate: "Updated recently",
     fork: false,
     archived: false,
-    homepage: "https://interviewx-ai-one.vercel.app/",
+    homepage: "https://interviewx-ai-one.vercel.app",
   },
   {
     id: 104,
@@ -78,7 +78,7 @@ const CURATED_REPOSITORIES: GitHubRepository[] = [
     formattedDate: "Updated recently",
     fork: false,
     archived: false,
-    homepage: "https://slietvoice.vercel.app",
+    homepage: "https://www.slietvoice.in",
   },
   {
     id: 105,
