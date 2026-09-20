@@ -4,7 +4,6 @@ import { useState, useEffect } from "react";
 import Link from "next/link";
 import { Menu, X, FileDown } from "lucide-react";
 import { profile } from "@/data/profile";
-import ThemeToggle from "./ThemeToggle";
 
 const navItems = [
   { label: "About", href: "#about" },
@@ -80,15 +79,10 @@ export default function Navbar() {
             <FileDown className="w-3.5 h-3.5 text-accent" />
             <span>CV</span>
           </a>
-
-          {/* Dark / Light Theme Toggle */}
-          <ThemeToggle />
         </div>
 
-        {/* Mobile: Controls (Theme Toggle + Hamburger) */}
+        {/* Mobile: Controls (Hamburger) */}
         <div className="flex items-center gap-2 md:hidden">
-          <ThemeToggle />
-
           <button
             type="button"
             onClick={toggleMenu}

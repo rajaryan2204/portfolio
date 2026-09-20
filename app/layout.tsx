@@ -52,10 +52,7 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: [
-    { media: "(prefers-color-scheme: light)", color: "#ede8dc" },
-    { media: "(prefers-color-scheme: dark)", color: "#121211" },
-  ],
+  themeColor: "#ede8dc",
   width: "device-width",
   initialScale: 1,
 };
@@ -67,6 +64,13 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="en" className="scroll-smooth">
+      <head>
+        <script
+          dangerouslySetInnerHTML={{
+            __html: `try{document.documentElement.classList.remove('dark');localStorage.removeItem('portfolio-theme');}catch(e){}`,
+          }}
+        />
+      </head>
       <body className="bg-background text-foreground antialiased min-h-screen font-sans">
         <AuthProvider>{children}</AuthProvider>
       </body>

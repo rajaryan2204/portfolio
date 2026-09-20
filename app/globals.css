@@ -23,27 +23,6 @@
   --section-glow: radial-gradient(ellipse at 50% 0%, rgba(45, 90, 39, 0.05) 0%, transparent 70%);
 }
 
-.dark {
-  --background: #121211;
-  --surface: #1a1a18;
-  --surface-card: #22221f;
-  --surface-subtle: #2c2c28;
-  --surface-alt: #1e1e1b;
-  --border: #2f2f2b;
-  --border-dark: #f5f5f0;
-  --foreground: #f5f5f0;
-  --foreground-muted: #a3a097;
-  --foreground-subtle: #75736c;
-  --accent: #4ade80;
-  --accent-hover: #86efac;
-  --accent-muted: rgba(74, 222, 128, 0.15);
-  --accent-glow: rgba(74, 222, 128, 0.08);
-  --gradient-start: #4ade80;
-  --gradient-end: #22d3ee;
-  --hero-gradient: linear-gradient(135deg, rgba(74, 222, 128, 0.06) 0%, rgba(18, 18, 17, 0) 60%);
-  --section-glow: radial-gradient(ellipse at 50% 0%, rgba(74, 222, 128, 0.04) 0%, transparent 70%);
-}
-
 html {
   scroll-behavior: smooth;
   background-color: var(--background);
