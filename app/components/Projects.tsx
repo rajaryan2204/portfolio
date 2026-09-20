@@ -23,24 +23,66 @@ import { profile } from "@/data/profile";
 import { GitHubRepository, getGitHubRepositories } from "@/lib/github";
 import { FadeIn, StaggerContainer, StaggerItem, SmoothCard } from "./MotionWrapper";
 
-const FILTERS = ["All", "TypeScript", "Python", "JavaScript", "C++", "Other"] as const;
+const FILTERS = ["All", "TypeScript", "Python", "Flutter / Dart", "JavaScript", "C++", "Other"] as const;
 type FilterType = (typeof FILTERS)[number];
 
 // Core Featured Projects with curated details and UI preview banners
 const CORE_FEATURED_PROJECTS = [
   {
+    id: "techfest-3d",
+    title: "TechFest 3D",
+    badge: "3D Web Experience",
+    badgeIcon: Sparkles,
+    subtitle: "Three.js · Next.js · R3F · GSAP",
+    previewType: "3d-web",
+    description:
+      "Interactive 3D WebGL portal engineered with Next.js, React Three Fiber, Three.js, and GSAP featuring cinematic Earth/Mist/Ring viewports, dynamic scroll animations, and event management.",
+    highlights: ["Three.js & R3F 3D Canvas", "GSAP Scroll Timelines", "Techfest Events & Workshops", "Tailwind CSS v4 & Next.js"],
+    liveUrl: "https://github.com/rajaryan2204/techfest-3d",
+    githubUrl: "https://github.com/rajaryan2204/techfest-3d",
+    lang: "TypeScript / Three.js",
+  },
+  {
+    id: "arogyadesk-sih2026",
+    title: "ArogyaDesk (SIH 2026)",
+    badge: "Smart India Hackathon",
+    badgeIcon: Activity,
+    subtitle: "Next.js · Indic Voice NLP · FHIR R4",
+    previewType: "healthcare-ai",
+    description:
+      "Multilingual First-Mile Clinical Intake & Decision-Support System developed for Smart India Hackathon 2026 (PS 26047 · Ministry of Ayush & AIIA), featuring 13 Indic voice inputs, AYUSH + Modern triage, and ABDM FHIR R4 standards.",
+    highlights: ["SIH 2026 (Ministry of Ayush)", "13 Indic Voice Intake", "AYUSH & Modern Clinical Triage", "ABDM & FHIR R4 Compliant"],
+    liveUrl: "https://github.com/rajaryan2204/arogyadesk-sih2026",
+    githubUrl: "https://github.com/rajaryan2204/arogyadesk-sih2026",
+    lang: "TypeScript",
+  },
+  {
+    id: "sliet_hostel_hub",
+    title: "SLIET Hostel Hub",
+    badge: "Mobile Application",
+    badgeIcon: Smartphone,
+    subtitle: "Flutter · Dart · Firebase · FCM",
+    previewType: "mobile-app",
+    description:
+      "Production-ready Flutter + Firebase mobile companion for university hostel administration and students, featuring grievance resolution, digital mess menus, notice boards, and FCM push notifications.",
+    highlights: ["Flutter & Material 3 Mobile UI", "Firebase Auth & Firestore", "FCM Push Notifications", "Hostel Grievance & Mess System"],
+    liveUrl: "https://github.com/rajaryan2204/sliet_hostel_hub",
+    githubUrl: "https://github.com/rajaryan2204/sliet_hostel_hub",
+    lang: "Flutter / Dart",
+  },
+  {
     id: "interviewx-ai",
     title: "InterviewX AI",
-    badge: "AI Mock Platform",
+    badge: "AI SaaS Platform",
     badgeIcon: Sparkles,
-    subtitle: "TypeScript · Next.js · Speech AI",
+    subtitle: "Next.js 15 · FastAPI · Python · PostgreSQL",
     previewType: "ai-interview",
     description:
-      "AI-driven technical mock interview platform featuring automated question synthesis, real-time speech evaluation, and comprehensive skill assessment analytics.",
-    highlights: ["AI mock assessments", "Real-time speech analysis", "Skill scoring matrix", "Next.js & TypeScript"],
+      "Production-grade AI-powered SaaS platform with Next.js 15, FastAPI, and PostgreSQL for simulated coding & system design interviews with real-time speech evaluation and interactive scoring.",
+    highlights: ["AI Coding & System Design Mocks", "Real-Time Speech Evaluation", "FastAPI & PostgreSQL Backend", "Interactive Scoring Matrix"],
     liveUrl: "https://interviewx-ai-one.vercel.app/",
     githubUrl: "https://github.com/rajaryan2204/interviewx-ai",
-    lang: "TypeScript",
+    lang: "TypeScript / Python",
   },
   {
     id: "slietvoice",
@@ -142,8 +184,12 @@ export default function Projects() {
         ""
       ).toLowerCase();
 
+      if (activeFilter === "Flutter / Dart") {
+        return effectiveLang.includes("flutter") || effectiveLang.includes("dart");
+      }
+
       if (activeFilter === "Other") {
-        const standardLangs = ["javascript", "typescript", "python", "c++", "c"];
+        const standardLangs = ["javascript", "typescript", "python", "c++", "c", "flutter", "dart"];
         return !standardLangs.some((l) => effectiveLang.includes(l));
       }
 

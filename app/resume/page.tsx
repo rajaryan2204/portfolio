@@ -110,19 +110,19 @@ export default function ResumePage() {
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs leading-relaxed pt-1">
             <div>
               <span className="font-bold text-neutral-900 dark:text-white">Programming Languages:</span>
-              <p className="text-neutral-600 dark:text-neutral-400 font-mono">Python, C, C++, TypeScript, JavaScript, SQL</p>
+              <p className="text-neutral-600 dark:text-neutral-400 font-mono">TypeScript, JavaScript, Python, Dart, C, C++, SQL</p>
             </div>
             <div>
-              <span className="font-bold text-neutral-900 dark:text-white">Web & Full-Stack:</span>
-              <p className="text-neutral-600 dark:text-neutral-400 font-mono">Next.js (App Router), React, Tailwind CSS, Prisma ORM, Node.js, NextAuth</p>
+              <span className="font-bold text-neutral-900 dark:text-white">Web & 3D Engineering:</span>
+              <p className="text-neutral-600 dark:text-neutral-400 font-mono">Next.js (App Router), React, Three.js / R3F, GSAP, Tailwind CSS v4, FastAPI</p>
             </div>
             <div>
-              <span className="font-bold text-neutral-900 dark:text-white">Instrumentation & Systems:</span>
-              <p className="text-neutral-600 dark:text-neutral-400 font-mono">Control Systems, Sensors & Transducers, OpenCV, YOLOv8, PyQt6, Microcontrollers</p>
+              <span className="font-bold text-neutral-900 dark:text-white">Mobile & AI Systems:</span>
+              <p className="text-neutral-600 dark:text-neutral-400 font-mono">Flutter & Material 3, OpenCV, YOLOv8, PyQt6, Control Systems, Microcontrollers</p>
             </div>
             <div>
-              <span className="font-bold text-neutral-900 dark:text-white">Tools & Databases:</span>
-              <p className="text-neutral-600 dark:text-neutral-400 font-mono">Git, GitHub, VS Code, Linux, PostgreSQL (Neon Cloud), Postman, Docker, Vercel</p>
+              <span className="font-bold text-neutral-900 dark:text-white">Databases & DevOps:</span>
+              <p className="text-neutral-600 dark:text-neutral-400 font-mono">PostgreSQL (Neon), Firebase & Firestore, Docker, Git, GitHub, Linux, Vercel</p>
             </div>
           </div>
         </section>
@@ -135,7 +135,83 @@ export default function ResumePage() {
           
           <div className="space-y-3 pt-1">
             
-            {/* Project 1: SLIET Voice */}
+            {/* Project 1: TechFest 3D */}
+            <div className="space-y-1">
+              <div className="flex flex-col sm:flex-row sm:items-baseline justify-between gap-1">
+                <h3 className="text-sm font-semibold text-neutral-900 dark:text-white flex items-center gap-1.5">
+                  <span>TechFest 3D</span>
+                  <span className="text-neutral-400 font-normal font-mono text-xs">| Next.js, Three.js, React Three Fiber, GSAP</span>
+                </h3>
+                <div className="flex items-center gap-2 text-xs font-mono">
+                  <a href="https://github.com/rajaryan2204/techfest-3d" target="_blank" rel="noopener noreferrer" className="text-neutral-700 dark:text-neutral-300 underline">
+                    Source Code ↗
+                  </a>
+                </div>
+              </div>
+              <ul className="text-xs text-neutral-600 dark:text-neutral-400 list-disc pl-4 space-y-0.5 leading-relaxed">
+                <li>Engineered an interactive 3D WebGL portal for college techfest with cinematic Three.js viewports and GSAP scroll timelines.</li>
+                <li>Built dynamic workshop registration, event browsing, and sponsor modules styled with Tailwind CSS v4 and Next.js.</li>
+              </ul>
+            </div>
+
+            {/* Project 2: ArogyaDesk (SIH 2026) */}
+            <div className="space-y-1">
+              <div className="flex flex-col sm:flex-row sm:items-baseline justify-between gap-1">
+                <h3 className="text-sm font-semibold text-neutral-900 dark:text-white flex items-center gap-1.5">
+                  <span>ArogyaDesk (Smart India Hackathon 2026)</span>
+                  <span className="text-neutral-400 font-normal font-mono text-xs">| Next.js, Indic Voice NLP, AYUSH + Modern Triage</span>
+                </h3>
+                <div className="flex items-center gap-2 text-xs font-mono">
+                  <a href="https://github.com/rajaryan2204/arogyadesk-sih2026" target="_blank" rel="noopener noreferrer" className="text-neutral-700 dark:text-neutral-300 underline">
+                    Source Code ↗
+                  </a>
+                </div>
+              </div>
+              <ul className="text-xs text-neutral-600 dark:text-neutral-400 list-disc pl-4 space-y-0.5 leading-relaxed">
+                <li>Developed for SIH 2026 PS 26047 (Ministry of Ayush / AIIA) to solve OPD overcrowding by reducing intake time from 8 mins to 45s.</li>
+                <li>Implemented 13 Indic language voice/touch intake, Prakriti & Ashtavidha Ayurvedic triage, and ABDM FHIR R4 clinical compliance.</li>
+              </ul>
+            </div>
+
+            {/* Project 3: SLIET Hostel Hub */}
+            <div className="space-y-1">
+              <div className="flex flex-col sm:flex-row sm:items-baseline justify-between gap-1">
+                <h3 className="text-sm font-semibold text-neutral-900 dark:text-white flex items-center gap-1.5">
+                  <span>SLIET Hostel Hub</span>
+                  <span className="text-neutral-400 font-normal font-mono text-xs">| Flutter, Dart, Firebase, Cloud Functions, Riverpod</span>
+                </h3>
+                <div className="flex items-center gap-2 text-xs font-mono">
+                  <a href="https://github.com/rajaryan2204/sliet_hostel_hub" target="_blank" rel="noopener noreferrer" className="text-neutral-700 dark:text-neutral-300 underline">
+                    Source Code ↗
+                  </a>
+                </div>
+              </div>
+              <ul className="text-xs text-neutral-600 dark:text-neutral-400 list-disc pl-4 space-y-0.5 leading-relaxed">
+                <li>Created a production-ready Flutter mobile app for hostel administration and students with Material 3 UI and Riverpod state management.</li>
+                <li>Integrated Firebase Auth (SLIET student email restriction), Firestore real-time complaints tracking, mess menus, and push notifications.</li>
+              </ul>
+            </div>
+
+            {/* Project 4: InterviewX AI */}
+            <div className="space-y-1">
+              <div className="flex flex-col sm:flex-row sm:items-baseline justify-between gap-1">
+                <h3 className="text-sm font-semibold text-neutral-900 dark:text-white flex items-center gap-1.5">
+                  <span>InterviewX AI (Production SaaS)</span>
+                  <span className="text-neutral-400 font-normal font-mono text-xs">| Next.js 15, FastAPI, Python, PostgreSQL, Docker</span>
+                </h3>
+                <div className="flex items-center gap-2 text-xs font-mono">
+                  <a href="https://interviewx-ai-one.vercel.app/" target="_blank" rel="noopener noreferrer" className="text-neutral-700 dark:text-neutral-300 underline">
+                    Live Demo ↗
+                  </a>
+                </div>
+              </div>
+              <ul className="text-xs text-neutral-600 dark:text-neutral-400 list-disc pl-4 space-y-0.5 leading-relaxed">
+                <li>Built a production-grade SaaS platform for AI coding and system design mock interviews with real-time speech evaluation.</li>
+                <li>Architected an asynchronous FastAPI + SQLAlchemy 2.0 backend with PostgreSQL 16 migrations and Docker containerization.</li>
+              </ul>
+            </div>
+
+            {/* Project 5: SLIET Voice */}
             <div className="space-y-1">
               <div className="flex flex-col sm:flex-row sm:items-baseline justify-between gap-1">
                 <h3 className="text-sm font-semibold text-neutral-900 dark:text-white flex items-center gap-1.5">
@@ -154,26 +230,7 @@ export default function ResumePage() {
               </ul>
             </div>
 
-            {/* Project 2: InterviewX AI */}
-            <div className="space-y-1">
-              <div className="flex flex-col sm:flex-row sm:items-baseline justify-between gap-1">
-                <h3 className="text-sm font-semibold text-neutral-900 dark:text-white flex items-center gap-1.5">
-                  <span>InterviewX AI</span>
-                  <span className="text-neutral-400 font-normal font-mono text-xs">| Next.js, Speech Recognition, AI Assessment</span>
-                </h3>
-                <div className="flex items-center gap-2 text-xs font-mono">
-                  <a href="https://interviewx-ai-one.vercel.app/" target="_blank" rel="noopener noreferrer" className="text-neutral-700 dark:text-neutral-300 underline">
-                    Live Demo ↗
-                  </a>
-                </div>
-              </div>
-              <ul className="text-xs text-neutral-600 dark:text-neutral-400 list-disc pl-4 space-y-0.5 leading-relaxed">
-                <li>Designed an AI-driven technical mock interview platform featuring automated question synthesis and real-time speech evaluation.</li>
-                <li>Integrated responsive scoring matrices and interactive performance analytics for aspiring developers.</li>
-              </ul>
-            </div>
-
-            {/* Project 3: VisionX */}
+            {/* Project 6: VisionX */}
             <div className="space-y-1">
               <div className="flex flex-col sm:flex-row sm:items-baseline justify-between gap-1">
                 <h3 className="text-sm font-semibold text-neutral-900 dark:text-white flex items-center gap-1.5">
@@ -192,7 +249,7 @@ export default function ResumePage() {
               </ul>
             </div>
 
-            {/* Project 4: SyncBridge */}
+            {/* Project 7: SyncBridge */}
             <div className="space-y-1">
               <div className="flex flex-col sm:flex-row sm:items-baseline justify-between gap-1">
                 <h3 className="text-sm font-semibold text-neutral-900 dark:text-white flex items-center gap-1.5">

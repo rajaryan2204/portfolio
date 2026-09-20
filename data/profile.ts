@@ -80,8 +80,8 @@ export const profile: Profile = {
   // About section narrative
   aboutText: [
     "I'm an engineering student at Sant Longowal Institute of Engineering and Technology (SLIET), joined in 2026. My work centers on building practical software systems, artificial intelligence tools, and modern web applications.",
-    "Alongside my formal engineering coursework, I actively build real-world software—such as computer vision assistants (VisionX), cross-device tools (SyncBridge), campus portals (slietvoice), and AI assessment platforms (interviewx-ai).",
-    "I love exploring how modern programming languages, AI models, and clean system design come together to create responsive, intelligent tools."
+    "Alongside my formal engineering coursework, I actively build real-world software—such as interactive 3D WebGL experiences (TechFest 3D), healthcare intake systems for Smart India Hackathon 2026 (ArogyaDesk), mobile campus companions (SLIET Hostel Hub), AI interview platforms (InterviewX AI), computer vision assistants (VisionX), and cross-device sync tools (SyncBridge).",
+    "I love exploring how modern programming languages, 3D graphics, AI models, and clean system design come together to create responsive, intelligent tools."
   ],
 
   // Academic Education Details
@@ -124,35 +124,40 @@ export const profile: Profile = {
   // Technical skills
   skills: {
     languages: [
-      "Python",
       "TypeScript",
       "JavaScript",
+      "Python",
+      "Dart",
       "C++",
       "C",
       "SQL"
     ],
     web: [
+      "Next.js (App Router)",
       "React",
-      "Next.js",
-      "HTML5",
-      "CSS3",
-      "Tailwind CSS",
+      "Three.js / React Three Fiber",
+      "GSAP",
+      "Tailwind CSS v4",
+      "FastAPI",
+      "Prisma ORM",
       "REST APIs"
     ],
     engineeringAndEmbedded: [
-      "Control Systems Basics",
-      "Process Instrumentation Fundamentals",
+      "Flutter & Material 3",
       "OpenCV & YOLOv8",
       "PyQt6 Desktop GUI",
-      "Microcontrollers (Arduino / AVR)",
+      "Control Systems Basics",
       "Sensors & Circuit Prototyping",
+      "Microcontrollers (Arduino / AVR)",
       "Industrial Automation Concepts"
     ],
     tools: [
       "Git",
       "GitHub",
-      "Linux",
+      "PostgreSQL (Neon Cloud)",
+      "Firebase & Firestore",
       "Docker",
+      "Linux / macOS",
       "VS Code",
       "Postman"
     ]
@@ -160,26 +165,32 @@ export const profile: Profile = {
 
   // Personal "Currently" status
   currently: {
-    building: "VisionX (Desktop AI vision assistant) & SyncBridge (Android-Mac sync)",
-    learning: "1st Year Engineering Sciences, Control Theory & Next.js full-stack",
-    exploring: "Cross-platform socket communication and edge computer vision",
-    reading: "Instrumentation fundamentals and modern software design patterns"
+    building: "TechFest 3D (Three.js WebGL experience) & ArogyaDesk (SIH 2026 Healthcare Intake)",
+    learning: "Advanced 3D WebGL Shaders, Flutter state architectures, and Control Systems",
+    exploring: "Indic Voice AI integration, Edge Computer Vision, and Cross-Platform Sockets",
+    reading: "Process Instrumentation principles and production system design patterns"
   },
 
   // Direct Live App / Demo Links for projects
   projectLiveUrls: {
-    "slietvoice": "https://slietvoice.vercel.app",
+    "techfest-3d": "https://github.com/rajaryan2204/techfest-3d",
+    "arogyadesk-sih2026": "https://github.com/rajaryan2204/arogyadesk-sih2026",
+    "sliet_hostel_hub": "https://github.com/rajaryan2204/sliet_hostel_hub",
     "interviewx-ai": "https://interviewx-ai-one.vercel.app/",
-    "SyncBridge": "https://github.com/rajaryan2204/SyncBridge/releases",
+    "slietvoice": "https://slietvoice.vercel.app",
     "VisionX": "https://github.com/rajaryan2204/VisionX",
+    "SyncBridge": "https://github.com/rajaryan2204/SyncBridge",
     "RajJarvis": "https://github.com/rajaryan2204/RajJarvis",
     "mac-controller": "https://github.com/rajaryan2204/mac-controller"
   },
 
   // Professional Curated Descriptions for GitHub Projects
   projectDescriptions: {
+    "techfest-3d": "TechFest 3D — Interactive 3D WebGL portal engineered with Next.js, React Three Fiber, Three.js, and GSAP featuring cinematic Earth/Mist/Ring viewports, dynamic scroll animations, and event management.",
+    "arogyadesk-sih2026": "ArogyaDesk (SIH 2026) — Multilingual First-Mile Clinical Intake & Decision-Support System developed for Smart India Hackathon 2026 (PS 26047 · Ministry of Ayush & AIIA), featuring 13 Indic voice inputs, AYUSH + Modern triage, and ABDM FHIR R4 standards.",
+    "sliet_hostel_hub": "SLIET Hostel Hub — Production-ready Flutter + Firebase mobile companion for university hostel administration and students, featuring grievance resolution, digital mess menus, notice boards, and FCM push notifications.",
+    "interviewx-ai": "InterviewX AI — Production-grade AI-powered SaaS platform with Next.js 15, FastAPI, and PostgreSQL for simulated coding & system design interviews with real-time speech evaluation and interactive scoring.",
     "slietvoice": "CampusVoice / SLIET Voice — Full-stack campus portal and voice-integrated student feedback platform engineered with Next.js, TypeScript, and Prisma ORM for college grievance management, polls, and news boards.",
-    "interviewx-ai": "InterviewX AI — AI-driven technical mock interview platform featuring automated question synthesis, real-time speech evaluation, and comprehensive skill assessment analytics.",
     "VisionX": "VisionX — Desktop AI computer vision assistant built with Python, PyQt6, OpenCV, and YOLOv8 for real-time object detection, screen region tracking, and visual task automation.",
     "SyncBridge": "SyncBridge — Cross-device ecosystem application connecting Android and macOS for instantaneous bi-directional clipboard sync, remote screen lock, and system volume control.",
     "RajJarvis": "RajJarvis — Custom AI voice assistant in Python for system task automation, speech recognition, command execution, and conversational AI interactions.",
@@ -188,8 +199,11 @@ export const profile: Profile = {
 
   // Key Feature Highlights per Project
   projectHighlights: {
+    "techfest-3d": ["Three.js & R3F 3D Canvas", "GSAP Scroll Timelines", "Techfest Events & Workshops", "Tailwind CSS v4 & Next.js"],
+    "arogyadesk-sih2026": ["SIH 2026 (Ministry of Ayush)", "13 Indic Voice Intake", "AYUSH & Modern Clinical Triage", "ABDM & FHIR R4 Compliant"],
+    "sliet_hostel_hub": ["Flutter & Material 3 Mobile UI", "Firebase Auth & Firestore", "FCM Push Notifications", "Hostel Grievance & Mess System"],
+    "interviewx-ai": ["AI Coding & System Design Mocks", "Real-Time Speech Evaluation", "FastAPI & PostgreSQL Backend", "Interactive Scoring Matrix"],
     "slietvoice": ["Role-based grievance flow", "Anonymous reporting", "Live campus polls", "Verified news board"],
-    "interviewx-ai": ["AI mock assessments", "Real-time speech analysis", "Skill scoring matrix", "Next.js & TypeScript"],
     "VisionX": ["YOLOv8 real-time detection", "PyQt6 desktop UI", "OpenCV video processing", "Task automation"],
     "SyncBridge": ["Sub-50ms clipboard sync", "Android + macOS ecosystem", "Remote lock trigger", "Local network security"],
     "RajJarvis": ["Voice command parser", "Speech synthesis", "Desktop automation", "Python AI backend"],
@@ -198,8 +212,12 @@ export const profile: Profile = {
 
   // Custom Language mappings for repos with mixed/unspecified languages
   projectLanguages: {
+    "techfest-3d": "TypeScript / Three.js",
+    "arogyadesk-sih2026": "TypeScript / Next.js",
+    "sliet_hostel_hub": "Flutter / Dart",
     "SyncBridge": "TypeScript / Android",
-    "interviewx-ai": "TypeScript / Next.js",
+    "interviewx-ai": "TypeScript / Python",
+    "interviewx-ai-private": "TypeScript / Python",
     "slietvoice": "TypeScript / Next.js",
     "mac-controller": "Python",
     "VisionX": "Python",
@@ -208,6 +226,12 @@ export const profile: Profile = {
 
   // Journey & milestones
   journey: [
+    {
+      year: "2026",
+      title: "Smart India Hackathon 2026 & 3D Web Innovations",
+      description: "Selected for SIH 2026 (Problem Statement PS 26047 · Ministry of Ayush / AIIA) with ArogyaDesk. Engineered TechFest 3D interactive WebGL portal with Three.js & GSAP, and developed SLIET Hostel Hub with Flutter & Firebase.",
+      tag: "Hackathons & Systems"
+    },
     {
       year: "2026",
       title: "Joined SLIET — 1st Year Diploma in Instrumentation & Control",
