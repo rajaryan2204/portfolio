@@ -1,101 +1,139 @@
 "use client";
 
+import { useState } from "react";
 import { profile } from "@/data/profile";
-import { FadeIn, StaggerContainer, StaggerItem } from "./MotionWrapper";
-import { Code2, Globe, Cpu, Wrench } from "lucide-react";
+import { Code2, Globe, Cpu, Wrench, Pause, Play } from "lucide-react";
+import { motion } from "framer-motion";
+import { RevealLine } from "./MotionPrimitives";
 
 export default function Skills() {
   const { skills } = profile;
+  const [running, setRunning] = useState(true);
 
   const skillGroups = [
-    {
-      index: "01",
-      category: "Languages",
-      icon: Code2,
-      items: skills.languages,
-    },
-    {
-      index: "02",
-      category: "Web & Full-Stack",
-      icon: Globe,
-      items: skills.web,
-    },
+    { index: "01", category: "Languages", icon: Code2, items: skills.languages },
+    { index: "02", category: "Web & 3D", icon: Globe, items: skills.web },
     {
       index: "03",
-      category: "Control & Embedded Systems",
+      category: "Control, Vision & Mobile",
       icon: Cpu,
       items: skills.engineeringAndEmbedded,
     },
-    {
-      index: "04",
-      category: "Tools & Environments",
-      icon: Wrench,
-      items: skills.tools,
-    },
+    { index: "04", category: "Databases & Tooling", icon: Wrench, items: skills.tools },
   ];
+
+  const row1 = [...skills.languages, ...skills.web];
+  const row2 = [...skills.engineeringAndEmbedded, ...skills.tools];
 
   return (
     <section
       id="skills"
-      className="py-16 md:py-24 border-t border-border max-w-4xl mx-auto px-5 sm:px-6 section-glow"
+      className="py-20 md:py-28 border-b border-border overflow-hidden"
     >
-      <div className="space-y-10">
-
-        {/* Section Header */}
-        <FadeIn delay={0.05}>
-          <div className="flex flex-col sm:flex-row sm:items-baseline justify-between gap-2 border-b border-border/80 pb-4">
-            <div>
-              <span className="text-[11px] font-mono font-medium tracking-[0.2em] uppercase text-accent block">
-                05 / CAPABILITIES
-              </span>
-              <h2 className="text-2xl sm:text-3xl font-medium tracking-tight text-foreground">
-                Technologies & Engineering Skills
-              </h2>
-            </div>
-            <span className="text-xs font-mono text-foreground-subtle">
-              Languages · Web · Hardware & Control · Tooling
+      <div className="max-w-6xl mx-auto px-5 sm:px-8 space-y-12">
+        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+          <div>
+            <span className="text-[11px] font-mono uppercase tracking-[0.22em] text-accent font-semibold block mb-2">
+              03 // STACK &amp; CAPABILITIES
             </span>
+            <h2 className="font-display text-3xl sm:text-5xl font-bold tracking-tight text-foreground">
+              <RevealLine>
+                Kinetic{" "}
+                <span className="font-serif italic font-normal text-accent">
+                  toolbelt.
+                </span>
+              </RevealLine>
+            </h2>
           </div>
-        </FadeIn>
 
-        {/* Clean Large Numbered Rows with Staggered Entrance */}
-        <StaggerContainer className="divide-y divide-border">
-          {skillGroups.map((group) => {
-            const Icon = group.icon;
-            return (
-              <StaggerItem
-                key={group.index}
-                className="py-6 first:pt-2 last:pb-2 grid grid-cols-1 md:grid-cols-12 gap-3 md:gap-8 items-start md:items-baseline group"
+          <button
+            type="button"
+            onClick={() => setRunning((r) => !r)}
+            className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full border border-border bg-surface text-xs font-mono text-foreground-muted hover:text-accent hover:border-accent transition-colors self-start sm:self-auto cursor-pointer"
+            aria-label={running ? "Pause skill marquee" : "Play skill marquee"}
+          >
+            {running ? <Pause className="w-3 h-3" /> : <Play className="w-3 h-3" />}
+            <span>{running ? "Pause ribbons" : "Play ribbons"}</span>
+          </button>
+        </div>
+      </div>
+
+      {/* Dual-Direction Kinetic Skill Marquee */}
+      <div className="my-10 space-y-3 border-y border-border py-6 bg-surface/60">
+        <div className="marquee-hover-pause overflow-hidden">
+          <div
+            className="marquee-track marquee-left gap-4 items-center"
+            data-running={running}
+          >
+            {[...row1, ...row1].map((item, i) => (
+              <span
+                key={i}
+                className="px-4 py-2 rounded-full border border-border bg-background font-mono text-xs sm:text-sm text-foreground shrink-0 hover:border-accent hover:text-accent transition-colors"
               >
-                {/* Index & Category (5 cols) */}
-                <div className="md:col-span-4 flex items-center gap-3">
-                  <span className="text-base sm:text-lg font-mono font-light text-foreground-subtle group-hover:text-accent transition-colors select-none">
-                    {group.index}
-                  </span>
-                  <div className="flex items-center gap-2">
-                    <Icon className="w-4 h-4 text-accent/70 group-hover:text-accent transition-colors" />
-                    <h3 className="text-base sm:text-lg font-medium text-foreground tracking-tight group-hover:translate-x-0.5 transition-transform">
-                      {group.category}
-                    </h3>
-                  </div>
-                </div>
+                {item}
+              </span>
+            ))}
+          </div>
+        </div>
 
-                {/* Technologies Chips List (8 cols) */}
-                <div className="md:col-span-8 flex flex-wrap gap-2 pt-1 md:pt-0">
-                  {group.items.map((item, idx) => (
-                    <span
-                      key={idx}
-                      className="text-xs sm:text-sm font-mono px-3 py-1 rounded bg-surface border border-border text-foreground hover:border-accent hover:bg-surface-card hover:text-accent transition-all duration-150 shadow-sm"
-                    >
-                      {item}
-                    </span>
-                  ))}
-                </div>
-              </StaggerItem>
-            );
-          })}
-        </StaggerContainer>
+        <div className="marquee-hover-pause overflow-hidden">
+          <div
+            className="marquee-track marquee-right gap-4 items-center"
+            data-running={running}
+          >
+            {[...row2, ...row2].map((item, i) => (
+              <span
+                key={i}
+                className="px-4 py-2 rounded-full border border-border bg-background font-mono text-xs sm:text-sm text-foreground-muted shrink-0 hover:border-accent hover:text-accent transition-colors"
+              >
+                {item}
+              </span>
+            ))}
+          </div>
+        </div>
+      </div>
 
+      {/* Interactive Categorized Matrix */}
+      <div className="max-w-6xl mx-auto px-5 sm:px-8 divide-y divide-border border-b border-border">
+        {skillGroups.map((group) => {
+          const Icon = group.icon;
+          return (
+            <motion.div
+              key={group.index}
+              initial={{ opacity: 0, y: 16 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true, amount: 0.2 }}
+              transition={{ duration: 0.5 }}
+              className="py-7 grid grid-cols-1 md:grid-cols-12 gap-4 items-start group"
+            >
+              <div className="md:col-span-4 flex items-center gap-3">
+                <span className="text-xs font-mono text-foreground-subtle group-hover:text-accent transition-colors">
+                  {group.index}
+                </span>
+                <Icon className="w-4 h-4 text-accent shrink-0" />
+                <h3 className="font-display text-lg font-bold text-foreground">
+                  {group.category}
+                </h3>
+              </div>
+
+              <div className="md:col-span-8 flex-balance gap-2">
+                {group.items.map((item, idx) => (
+                  <motion.span
+                    key={idx}
+                    initial={{ opacity: 0, scale: 0.9, y: 8 }}
+                    whileInView={{ opacity: 1, scale: 1, y: 0 }}
+                    viewport={{ once: true, amount: 0.1 }}
+                    whileHover={{ scale: 1.07, y: -3 }}
+                    transition={{ type: "spring", stiffness: 360, damping: 20, delay: idx * 0.02 }}
+                    className="text-xs font-mono px-3.5 py-1.5 rounded-full bg-surface border border-border text-foreground hover:border-accent hover:text-accent transition-colors"
+                  >
+                    {item}
+                  </motion.span>
+                ))}
+              </div>
+            </motion.div>
+          );
+        })}
       </div>
     </section>
   );

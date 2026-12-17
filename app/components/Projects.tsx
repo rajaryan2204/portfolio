@@ -1,413 +1,496 @@
 "use client";
 
-import { useEffect, useState, useMemo } from "react";
+import { useEffect, useMemo, useState } from "react";
 import {
   ArrowUpRight,
   Star,
   GitFork,
   GitBranch,
-  Loader2,
   Github,
-  Sparkles,
   Globe,
-  ExternalLink,
-  Eye,
-  Smartphone,
-  Mic,
-  Terminal,
+  Sparkles,
   Activity,
-  CheckCircle2,
-  Monitor
+  Smartphone,
+  Cpu,
+  Eye,
+  Mic,
+  Layers,
 } from "lucide-react";
+import { motion, AnimatePresence } from "framer-motion";
 import { profile } from "@/data/profile";
 import { GitHubRepository, getGitHubRepositories } from "@/lib/github";
-import { FadeIn, StaggerContainer, StaggerItem, SmoothCard } from "./MotionWrapper";
+import DialogModal from "./DialogModal";
+import { Magnetic, RevealLine, TiltCard } from "./MotionPrimitives";
 
-const FILTERS = ["All", "TypeScript", "Python", "Flutter / Dart", "JavaScript", "C++", "Other"] as const;
-type FilterType = (typeof FILTERS)[number];
+const REPO_FILTERS = [
+  "All",
+  "TypeScript",
+  "Python",
+  "Flutter / Dart",
+  "JavaScript",
+  "C++",
+  "Other",
+] as const;
+type RepoFilterType = (typeof REPO_FILTERS)[number];
 
-// Core Featured Projects with curated details and UI preview banners
-const CORE_FEATURED_PROJECTS = [
+interface ProjectEntry {
+  id: string;
+  num: string;
+  title: string;
+  role: string;
+  stack: string;
+  metric: string;
+  summary: string;
+  architectureNote: string;
+  highlights: string[];
+  liveUrl: string;
+  githubUrl: string;
+  icon: typeof Sparkles;
+  gradient: string;
+}
+
+const PROJECTS: ProjectEntry[] = [
   {
     id: "techfest-3d",
+    num: "01",
     title: "TechFest 3D",
-    badge: "3D Web Experience",
-    badgeIcon: Sparkles,
-    subtitle: "Three.js · Next.js · R3F · GSAP",
-    previewType: "3d-web",
-    description:
-      "Interactive 3D WebGL portal engineered with Next.js, React Three Fiber, Three.js, and GSAP featuring cinematic Earth/Mist/Ring viewports, dynamic scroll animations, and event management.",
-    highlights: ["Three.js & R3F 3D Canvas", "GSAP Scroll Timelines", "Techfest Events & Workshops", "Tailwind CSS v4 & Next.js"],
+    role: "3D WebGL Portal",
+    stack: "Next.js · Three.js · R3F · GSAP",
+    metric: "60 FPS WebGL",
+    summary:
+      "Interactive 3D WebGL portal engineered with React Three Fiber and GSAP featuring cinematic Earth/Mist/Ring viewports, scroll-choreographed cameras, and live workshop flows.",
+    architectureNote:
+      "GSAP ScrollTrigger writes normalized scroll progress directly into mutable Three.js refs so the R3F render loop runs at 60fps without triggering React re-renders.",
+    highlights: ["Three.js & R3F Canvas", "GSAP Scroll Timelines", "Event & Workshop Flow", "Tailwind CSS + Next.js"],
     liveUrl: "https://techfest-3d-pi.vercel.app",
     githubUrl: "https://github.com/rajaryan2204/techfest-3d",
-    lang: "TypeScript / Three.js",
+    icon: Sparkles,
+    gradient: "from-[#FF5226]/25 via-[#38BDF8]/15 to-transparent",
   },
   {
     id: "arogyadesk-sih2026",
-    title: "ArogyaDesk (SIH 2026)",
-    badge: "Smart India Hackathon",
-    badgeIcon: Activity,
-    subtitle: "Next.js · Indic Voice NLP · FHIR R4",
-    previewType: "healthcare-ai",
-    description:
-      "Multilingual First-Mile Clinical Intake & Decision-Support System developed for Smart India Hackathon 2026 (PS 26047 · Ministry of Ayush & AIIA), featuring 13 Indic voice inputs, AYUSH + Modern triage, and ABDM FHIR R4 standards.",
-    highlights: ["SIH 2026 (Ministry of Ayush)", "13 Indic Voice Intake", "AYUSH & Modern Clinical Triage", "ABDM & FHIR R4 Compliant"],
+    num: "02",
+    title: "ArogyaDesk",
+    role: "SIH 2026 · Clinical Voice AI",
+    stack: "Next.js · Indic Voice NLP · FHIR R4",
+    metric: "8m → 45s Intake",
+    summary:
+      "Multilingual First-Mile Clinical Intake & Decision-Support System built for Ministry of Ayush & AIIA (PS 26047), featuring 13 Indic voice inputs, AYUSH + Modern triage, and ABDM FHIR R4.",
+    architectureNote:
+      "Pairs 13-language speech/touch intake with deterministic Prakriti & Ashtavidha triage rules to export compliant ABDM FHIR R4 bundles in noisy OPD environments.",
+    highlights: ["13 Indic Voice Intake", "AYUSH & Modern Triage", "ABDM FHIR R4 Export", "Ministry of Ayush PS 26047"],
     liveUrl: "https://patient-case-taking-app.vercel.app",
     githubUrl: "https://github.com/rajaryan2204/arogyadesk-sih2026",
-    lang: "TypeScript",
+    icon: Activity,
+    gradient: "from-[#10B981]/25 via-[#FF5226]/15 to-transparent",
   },
   {
     id: "sliet_hostel_hub",
+    num: "03",
     title: "SLIET Hostel Hub",
-    badge: "Mobile Application",
-    badgeIcon: Smartphone,
-    subtitle: "Flutter · Dart · Firebase · FCM",
-    previewType: "mobile-app",
-    description:
-      "Production-ready Flutter + Firebase mobile companion for university hostel administration and students, featuring grievance resolution, digital mess menus, notice boards, and FCM push notifications.",
-    highlights: ["Flutter & Material 3 Mobile UI", "Firebase Auth & Firestore", "FCM Push Notifications", "Hostel Grievance & Mess System"],
+    role: "Mobile Campus Companion",
+    stack: "Flutter · Dart · Firebase · FCM",
+    metric: "Android · iOS",
+    summary:
+      "Production Flutter + Firebase mobile companion for university hostel administration and students with real-time grievance tracking, digital mess menus, and FCM alerts.",
+    architectureNote:
+      "Uses Riverpod state management over Firestore real-time snapshots with domain-restricted student authentication and automated Firebase Cloud Messaging triggers.",
+    highlights: ["Material 3 Mobile UI", "Firebase Auth & Firestore", "FCM Push Alerts", "Grievance & Mess Ops"],
     liveUrl: "https://github.com/rajaryan2204/sliet_hostel_hub",
     githubUrl: "https://github.com/rajaryan2204/sliet_hostel_hub",
-    lang: "Flutter / Dart",
+    icon: Smartphone,
+    gradient: "from-[#38BDF8]/25 via-[#6366F1]/15 to-transparent",
   },
   {
     id: "interviewx-ai",
+    num: "04",
     title: "InterviewX AI",
-    badge: "AI SaaS Platform",
-    badgeIcon: Sparkles,
-    subtitle: "Next.js 15 · FastAPI · Python · PostgreSQL",
-    previewType: "ai-interview",
-    description:
-      "Production-grade AI-powered SaaS platform with Next.js 15, FastAPI, and PostgreSQL for simulated coding & system design interviews with real-time speech evaluation and interactive scoring.",
-    highlights: ["AI Coding & System Design Mocks", "Real-Time Speech Evaluation", "FastAPI & PostgreSQL Backend", "Interactive Scoring Matrix"],
+    role: "AI Evaluation Engine",
+    stack: "Next.js 15 · FastAPI · PostgreSQL",
+    metric: "Real-Time Eval",
+    summary:
+      "Full-stack AI interview simulator with Next.js 15, FastAPI, and PostgreSQL for coding & system design mocks with real-time speech evaluation and structured scoring.",
+    architectureNote:
+      "Asynchronous FastAPI + SQLAlchemy 2.0 backend containerized with Docker streams speech transcripts and scores candidates against deterministic rubric matrices.",
+    highlights: ["Coding & System Design Mocks", "Speech Evaluation", "FastAPI + PostgreSQL 16", "Structured Scoring"],
     liveUrl: "https://interviewx-ai-one.vercel.app",
     githubUrl: "https://github.com/rajaryan2204/interviewx-ai",
-    lang: "TypeScript / Python",
+    icon: Cpu,
+    gradient: "from-[#A855F7]/25 via-[#FF5226]/15 to-transparent",
   },
   {
     id: "slietvoice",
-    title: "SLIET Voice (CampusVoice)",
-    badge: "Campus Platform",
-    badgeIcon: Globe,
-    subtitle: "TypeScript · Next.js · Prisma · PostgreSQL",
-    previewType: "campus-portal",
-    description:
-      "Full-stack campus portal and voice-integrated student feedback platform engineered for SLIET college grievance management, anonymous reporting, and live campus polling.",
-    highlights: ["Role-based grievance flow", "Anonymous reporting", "Live campus polls", "Verified news board"],
+    num: "05",
+    title: "SLIET Voice",
+    role: "Campus Feedback Platform",
+    stack: "TypeScript · Next.js · Prisma",
+    metric: "slietvoice.in",
+    summary:
+      "Full-stack campus portal and voice-integrated student feedback platform for SLIET grievance escalation, anonymous reporting, and live campus polls.",
+    architectureNote:
+      "Role-based moderation pipeline backed by Prisma ORM and PostgreSQL separates anonymous student submissions from verified campus news feeds.",
+    highlights: ["Role-Based Moderation", "Anonymous Reporting", "Live Campus Polls", "Verified News Board"],
     liveUrl: "https://www.slietvoice.in",
     githubUrl: "https://github.com/rajaryan2204/slietvoice",
-    lang: "TypeScript",
+    icon: Globe,
+    gradient: "from-[#F59E0B]/25 via-[#FF5226]/15 to-transparent",
   },
   {
     id: "VisionX",
+    num: "06",
     title: "VisionX",
-    badge: "Computer Vision",
-    badgeIcon: Eye,
-    subtitle: "Python · PyQt6 · OpenCV · YOLOv8",
-    previewType: "computer-vision",
-    description:
-      "Desktop AI computer vision assistant built for real-time object tracking, multi-region screen bounding, and automated visual triggers with sub-30ms inference.",
-    highlights: ["YOLOv8 real-time detection", "PyQt6 desktop UI", "OpenCV video processing", "Task automation"],
+    role: "Desktop Computer Vision",
+    stack: "Python · PyQt6 · OpenCV · YOLOv8",
+    metric: "< 30 ms Inference",
+    summary:
+      "Desktop AI computer vision assistant for real-time object tracking, multi-region screen bounding, and automated visual triggers with sub-30ms inference.",
+    architectureNote:
+      "Decouples screen capture and YOLOv8 tensor inference into an isolated PyQt6 worker thread with bounded ring-buffer frame dropping to keep GUI controls instant.",
+    highlights: ["YOLOv8 Real-Time Tracking", "PyQt6 Non-Blocking GUI", "OpenCV ROI Pipeline", "Visual Triggers"],
     liveUrl: "https://github.com/rajaryan2204/VisionX",
     githubUrl: "https://github.com/rajaryan2204/VisionX",
-    lang: "Python",
+    icon: Eye,
+    gradient: "from-[#EF4444]/25 via-[#F59E0B]/15 to-transparent",
   },
   {
     id: "SyncBridge",
+    num: "07",
     title: "SyncBridge",
-    badge: "Cross-Device Sync",
-    badgeIcon: Smartphone,
-    subtitle: "TypeScript · Android · macOS",
-    previewType: "device-sync",
-    description:
-      "Cross-device ecosystem application connecting Android and macOS for instantaneous bi-directional clipboard sync, remote screen lock, and system volume control.",
-    highlights: ["Sub-50ms clipboard sync", "Android + macOS ecosystem", "Remote lock trigger", "Local network security"],
+    role: "Cross-Device LAN Bridge",
+    stack: "TypeScript · Android · macOS",
+    metric: "< 50 ms LAN",
+    summary:
+      "Cross-device ecosystem connecting Android and macOS for instantaneous bi-directional clipboard sync, remote screen lock, and system volume triggers.",
+    architectureNote:
+      "Event-driven local-subnet socket transport eliminates cloud round-trips and keeps clipboard payloads inside the user's LAN.",
+    highlights: ["Sub-50ms Clipboard Sync", "Android + macOS Bridge", "Remote Screen Lock", "LAN Security"],
     liveUrl: "https://github.com/rajaryan2204/SyncBridge",
     githubUrl: "https://github.com/rajaryan2204/SyncBridge",
-    lang: "TypeScript",
+    icon: Layers,
+    gradient: "from-[#14B8A6]/25 via-[#38BDF8]/15 to-transparent",
   },
   {
     id: "RajJarvis",
+    num: "08",
     title: "RajJarvis",
-    badge: "AI Voice Assistant",
-    badgeIcon: Mic,
-    subtitle: "Python · SpeechRecognition · Automation",
-    previewType: "voice-assistant",
-    description:
-      "Custom AI voice assistant in Python for system task automation, speech recognition, desktop audio processing, and automated script execution.",
-    highlights: ["Voice command parser", "Speech synthesis", "Desktop automation", "Python AI backend"],
+    role: "AI Voice Assistant",
+    stack: "Python · SpeechRecognition",
+    metric: "Desktop Core",
+    summary:
+      "Custom Python AI voice assistant for desktop task automation, continuous speech recognition, command parsing, and conversational execution.",
+    architectureNote:
+      "Modular command-intent parser maps desktop audio triggers to OS-level automation scripts and speech synthesis.",
+    highlights: ["Voice Command Parser", "Speech Synthesis", "Desktop Automation", "Modular Python Core"],
     liveUrl: "https://github.com/rajaryan2204/RajJarvis",
     githubUrl: "https://github.com/rajaryan2204/RajJarvis",
-    lang: "Python",
+    icon: Mic,
+    gradient: "from-[#FF5226]/25 via-[#EC4899]/15 to-transparent",
   },
 ];
 
 export default function Projects() {
   const [repositories, setRepositories] = useState<GitHubRepository[]>([]);
-  const [loading, setLoading] = useState<boolean>(true);
-  const [error, setError] = useState<string | null>(null);
-  const [activeFilter, setActiveFilter] = useState<FilterType>("All");
+  const [loading, setLoading] = useState(true);
+  const [repoFilter, setRepoFilter] = useState<RepoFilterType>("All");
+  const [hoveredId, setHoveredId] = useState<string>(PROJECTS[0].id);
+  const [selectedProject, setSelectedProject] = useState<ProjectEntry | null>(null);
 
   useEffect(() => {
-    let isMounted = true;
-
-    async function loadRepos() {
+    let active = true;
+    async function load() {
       setLoading(true);
-      setError(null);
       const res = await getGitHubRepositories(profile.username);
-
-      if (!isMounted) return;
-
-      if (res.repositories && res.repositories.length > 0) {
+      if (!active) return;
+      if (res.repositories?.length) {
         setRepositories(res.repositories);
-      } else if (res.error) {
-        setError(res.error);
       }
       setLoading(false);
     }
-
-    loadRepos();
-
+    load();
     return () => {
-      isMounted = false;
+      active = false;
     };
   }, []);
 
-  // Filter repositories based on selected filter
-  const filteredRepositories = useMemo(() => {
-    if (activeFilter === "All") return repositories;
-
+  const filteredRepos = useMemo(() => {
+    if (repoFilter === "All") return repositories;
     return repositories.filter((repo) => {
       const effectiveLang = (
         profile.projectLanguages[repo.name] ||
         repo.language ||
         ""
       ).toLowerCase();
-
-      if (activeFilter === "Flutter / Dart") {
+      if (repoFilter === "Flutter / Dart") {
         return effectiveLang.includes("flutter") || effectiveLang.includes("dart");
       }
-
-      if (activeFilter === "Other") {
-        const standardLangs = ["javascript", "typescript", "python", "c++", "c", "flutter", "dart"];
-        return !standardLangs.some((l) => effectiveLang.includes(l));
+      if (repoFilter === "Other") {
+        const std = ["javascript", "typescript", "python", "c++", "c", "flutter", "dart"];
+        return !std.some((l) => effectiveLang.includes(l));
       }
-
-      return effectiveLang.includes(activeFilter.toLowerCase());
+      return effectiveLang.includes(repoFilter.toLowerCase());
     });
-  }, [repositories, activeFilter]);
+  }, [repositories, repoFilter]);
+
+  const activePreview = PROJECTS.find((p) => p.id === hoveredId) || PROJECTS[0];
+  const PreviewIcon = activePreview.icon;
 
   return (
     <section
       id="projects"
-      className="py-16 md:py-24 border-t border-border max-w-4xl mx-auto px-5 sm:px-6 section-glow"
+      className="py-20 md:py-28 max-w-6xl mx-auto px-5 sm:px-8 border-b border-border"
     >
-      <div className="space-y-12">
-
-        {/* Section Header */}
-        <FadeIn delay={0.05}>
-          <div className="flex flex-col sm:flex-row sm:items-baseline justify-between gap-4 border-b border-border/80 pb-4">
-            <div>
-              <span className="text-[11px] font-mono font-medium tracking-[0.2em] uppercase text-accent block">
-                06 / FEATURED WORK & CODE
-              </span>
-              <h2 className="text-2xl sm:text-3xl font-medium tracking-tight text-foreground">
-                Featured Projects & Systems
-              </h2>
-            </div>
-
-            <div className="flex items-center gap-3">
-              <span className="text-xs font-mono text-foreground-subtle flex items-center gap-1.5">
-                <span className="w-2 h-2 rounded-full bg-accent animate-pulse" />
-                <span>GitHub Synced ({repositories.length > 0 ? repositories.length : 7} Repos)</span>
-              </span>
-            </div>
+      <div className="space-y-14">
+        {/* Kinetic Section Title */}
+        <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 border-b border-border pb-6">
+          <div>
+            <span className="text-[11px] font-mono uppercase tracking-[0.22em] text-accent font-semibold block mb-2">
+              01 // SELECTED WORKS
+            </span>
+            <h2 className="font-display text-3xl sm:text-5xl font-bold tracking-tight text-foreground">
+              <RevealLine>
+                Built to{" "}
+                <span className="font-serif italic font-normal text-accent">
+                  move &amp; solve.
+                </span>
+              </RevealLine>
+            </h2>
           </div>
-        </FadeIn>
+          <p className="text-xs font-mono text-foreground-subtle">
+            Hover to preview · Click any row to inspect architecture
+          </p>
+        </div>
 
-        {/* 5 Core Featured Projects Grid */}
-        <StaggerContainer className="grid grid-cols-1 md:grid-cols-2 gap-5">
-          {CORE_FEATURED_PROJECTS.map((proj) => {
-            const BadgeIcon = proj.badgeIcon;
-            return (
-              <StaggerItem key={proj.id}>
-                <SmoothCard className="p-5 sm:p-6 rounded-xl border border-border bg-surface hover:bg-surface-card hover:border-accent transition-all duration-200 flex flex-col justify-between space-y-4 shadow-sm group h-full hover:shadow-md">
-                  <div className="space-y-3">
+        {/* Interactive Awwwards-Style Index + Sticky 3D Preview Stage */}
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 items-start">
+          {/* Left: Interactive Typographic Rows (7 cols) */}
+          <div className="lg:col-span-7 divide-y divide-border border-y border-border">
+            {PROJECTS.map((proj) => {
+              const isHovered = hoveredId === proj.id;
+              return (
+                <motion.div
+                  key={proj.id}
+                  onMouseEnter={() => setHoveredId(proj.id)}
+                  onFocus={() => setHoveredId(proj.id)}
+                  initial={{ opacity: 0, y: 14 }}
+                  whileInView={{ opacity: 1, y: 0 }}
+                  viewport={{ once: true, amount: 0.2 }}
+                  transition={{ duration: 0.45 }}
+                  className="relative group"
+                >
+                  {/* Animated left coral accent bar */}
+                  <motion.div
+                    aria-hidden="true"
+                    animate={{ scaleY: isHovered ? 1 : 0, opacity: isHovered ? 1 : 0 }}
+                    transition={{ duration: 0.22 }}
+                    className="absolute left-0 top-2 bottom-2 w-[3px] bg-accent origin-top rounded-full"
+                  />
 
-                    {/* Visual UI Preview Banner */}
-                    <div className="h-28 rounded-lg bg-surface-subtle border border-border/70 p-3 flex flex-col justify-between overflow-hidden relative group-hover:border-accent/40 transition-colors">
-                      <div className="flex items-center justify-between text-[10px] font-mono text-foreground-subtle">
-                        <div className="flex items-center gap-1.5">
-                          <div className="w-2 h-2 rounded-full bg-red-400/80" />
-                          <div className="w-2 h-2 rounded-full bg-yellow-400/80" />
-                          <div className="w-2 h-2 rounded-full bg-green-400/80" />
-                          <span className="ml-1 font-semibold text-foreground/80">{proj.id}.app</span>
-                        </div>
-                        <span className="text-accent uppercase tracking-wider font-semibold">{proj.lang}</span>
-                      </div>
+                  <button
+                    type="button"
+                    onClick={() => setSelectedProject(proj)}
+                    data-cursor="INSPECT"
+                    className="w-full py-5 sm:py-6 pl-4 pr-2 flex items-center justify-between gap-4 text-left cursor-pointer"
+                  >
+                    <div className="flex items-baseline gap-4 sm:gap-6 min-w-0">
+                      <span
+                        className={`text-xs font-mono transition-colors shrink-0 ${
+                          isHovered ? "text-accent font-bold" : "text-foreground-subtle"
+                        }`}
+                      >
+                        {proj.num}
+                      </span>
 
-                      {/* Mock UI state inside banner */}
-                      <div className="flex items-center justify-between text-xs font-mono text-foreground">
-                        <div className="flex items-center gap-2">
-                          <BadgeIcon className="w-4 h-4 text-accent" />
-                          <span className="font-semibold text-xs truncate max-w-[170px]">{proj.title}</span>
-                        </div>
-                        <span className="text-[10px] px-2 py-0.5 rounded bg-surface border border-border text-foreground-muted">
-                          Active v1.0
+                      <motion.div
+                        animate={{ x: isHovered ? 10 : 0 }}
+                        transition={{ type: "spring", stiffness: 320, damping: 24 }}
+                        className="min-w-0"
+                      >
+                        <h3
+                          className={`font-display text-2xl sm:text-3xl font-bold tracking-tight transition-colors truncate ${
+                            isHovered ? "text-accent" : "text-foreground"
+                          }`}
+                        >
+                          {proj.title}
+                        </h3>
+                        <span className="text-xs font-mono text-foreground-muted block mt-0.5 truncate">
+                          {proj.role} · {proj.stack}
+                        </span>
+                      </motion.div>
+                    </div>
+
+                    <div className="flex items-center gap-3 shrink-0">
+                      <span className="hidden sm:inline-block text-[11px] font-mono text-foreground-subtle">
+                        {proj.metric}
+                      </span>
+                      <motion.span
+                        animate={{
+                          rotate: isHovered ? 45 : 0,
+                          scale: isHovered ? 1.15 : 1,
+                        }}
+                        transition={{ type: "spring", stiffness: 320, damping: 20 }}
+                        className={`w-9 h-9 rounded-full border flex items-center justify-center transition-colors ${
+                          isHovered
+                            ? "border-accent bg-accent text-white"
+                            : "border-border text-foreground-muted"
+                        }`}
+                      >
+                        <ArrowUpRight className="w-4 h-4" />
+                      </motion.span>
+                    </div>
+                  </button>
+                </motion.div>
+              );
+            })}
+          </div>
+
+          {/* Right: Sticky 3D-Tilt Live Project Spotlight Stage (5 cols) */}
+          <div className="lg:col-span-5 lg:sticky lg:top-16">
+            <TiltCard cursorLabel="OPEN">
+              <div
+                onClick={() => setSelectedProject(activePreview)}
+                className="rounded-3xl border border-border bg-surface p-6 sm:p-7 space-y-6 overflow-hidden cursor-pointer shadow-2xl"
+              >
+                <AnimatePresence mode="wait">
+                  <motion.div
+                    key={activePreview.id}
+                    initial={{ opacity: 0, y: 12, scale: 0.98 }}
+                    animate={{ opacity: 1, y: 0, scale: 1 }}
+                    exit={{ opacity: 0, y: -12, scale: 0.98 }}
+                    transition={{ duration: 0.25, ease: [0.16, 1, 0.3, 1] }}
+                    className="space-y-5"
+                  >
+                    {/* Atmospheric Visual Banner */}
+                    <div
+                      className={`h-44 rounded-2xl border border-border bg-gradient-to-br ${activePreview.gradient} bg-background p-5 flex flex-col justify-between relative overflow-hidden`}
+                    >
+                      <div className="flex items-center justify-between text-xs font-mono">
+                        <span className="text-accent font-bold">
+                          SPEC // {activePreview.num}
+                        </span>
+                        <span className="text-foreground-muted">
+                          {activePreview.metric}
                         </span>
                       </div>
+
+                      <div className="flex items-end justify-between gap-4">
+                        <div>
+                          <span className="text-[11px] font-mono text-foreground-subtle block">
+                            {activePreview.role}
+                          </span>
+                          <span className="font-display text-2xl font-bold text-foreground">
+                            {activePreview.title}
+                          </span>
+                        </div>
+                        <motion.div
+                          animate={{ rotate: [0, 6, -6, 0] }}
+                          transition={{ duration: 4, repeat: Infinity, ease: "easeInOut" }}
+                          className="w-12 h-12 rounded-2xl border border-accent/40 bg-accent/15 flex items-center justify-center text-accent shrink-0"
+                        >
+                          <PreviewIcon className="w-6 h-6" />
+                        </motion.div>
+                      </div>
                     </div>
 
-                    {/* Top Row: Badge & Subtitle */}
-                    <div className="flex items-center justify-between pt-1">
-                      <span className="text-[10px] font-mono uppercase tracking-[0.2em] text-accent font-semibold flex items-center gap-1.5 bg-accent-muted px-2 py-0.5 rounded">
-                        <BadgeIcon className="w-3 h-3" />
-                        {proj.badge}
-                      </span>
-                      <span className="text-[11px] font-mono text-foreground-subtle">
-                        {proj.subtitle.split("·")[0].trim()}
-                      </span>
-                    </div>
-
-                    {/* Title */}
-                    <h3 className="text-xl font-medium text-foreground tracking-tight group-hover:text-accent transition-colors">
-                      {proj.title}
-                    </h3>
-
-                    {/* Description */}
-                    <p className="text-xs sm:text-sm text-foreground-muted leading-relaxed font-sans">
-                      {proj.description}
+                    <p className="text-sm text-foreground-muted leading-relaxed">
+                      {activePreview.summary}
                     </p>
 
-                    {/* Feature Highlight Chips */}
-                    <div className="flex flex-wrap gap-1.5 pt-1">
-                      {proj.highlights.map((h, i) => (
-                        <span
-                          key={i}
-                          className="text-[10px] font-mono px-2 py-0.5 rounded bg-surface-subtle border border-border/70 text-foreground-muted"
+                    <div className="flex-balance gap-2">
+                      {activePreview.highlights.map((h, i) => (
+                        <motion.span
+                          key={h}
+                          initial={{ opacity: 0, scale: 0.92 }}
+                          animate={{ opacity: 1, scale: 1 }}
+                          transition={{ duration: 0.25, delay: i * 0.04 }}
+                          className="text-[11px] font-mono px-2.5 py-1 rounded-full bg-background border border-border text-foreground-muted"
                         >
                           {h}
-                        </span>
+                        </motion.span>
                       ))}
                     </div>
-                  </div>
 
-                  {/* Action Buttons */}
-                  <div className="pt-3 flex items-center justify-between border-t border-border/60">
-                    {proj.liveUrl.startsWith("http") && !proj.liveUrl.includes("github.com") ? (
-                      <a
-                        href={proj.liveUrl}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="inline-flex items-center gap-1.5 text-xs font-mono font-medium text-background bg-foreground px-3 py-1.5 rounded hover:bg-foreground-muted transition-colors"
-                      >
-                        <Globe className="w-3.5 h-3.5" />
-                        <span>Live Demo ↗</span>
-                      </a>
-                    ) : (
-                      <a
-                        href={proj.githubUrl}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="inline-flex items-center gap-1.5 text-xs font-mono font-medium text-background bg-foreground px-3 py-1.5 rounded hover:bg-foreground-muted transition-colors"
-                      >
-                        <ExternalLink className="w-3.5 h-3.5" />
-                        <span>View Project ↗</span>
-                      </a>
-                    )}
+                    <div className="pt-4 border-t border-border flex items-center justify-between text-xs font-mono">
+                      <span className="text-accent font-semibold">
+                        Click to open full dossier ↗
+                      </span>
+                      <span className="text-foreground-subtle">
+                        {activePreview.stack.split("·")[0].trim()}
+                      </span>
+                    </div>
+                  </motion.div>
+                </AnimatePresence>
+              </div>
+            </TiltCard>
+          </div>
+        </div>
 
-                    <a
-                      href={proj.githubUrl}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="inline-flex items-center gap-1 text-xs font-mono text-foreground-muted hover:text-foreground transition-colors"
-                    >
-                      <Github className="w-3.5 h-3.5" />
-                      <span>Source Code</span>
-                    </a>
-                  </div>
-                </SmoothCard>
-              </StaggerItem>
-            );
-          })}
-        </StaggerContainer>
-
-        {/* All Open Source Repositories Section */}
-        <div className="pt-8 space-y-6">
-          <div className="flex flex-col sm:flex-row sm:items-baseline justify-between gap-2 border-b border-border/60 pb-3">
-            <div>
-              <h3 className="text-lg font-medium text-foreground tracking-tight">
-                All Public Repositories ({repositories.length > 0 ? repositories.length : 7})
+        {/* Open-Source GitHub Repo Strip */}
+        <div className="pt-10 border-t border-border space-y-6">
+          <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+            <div className="space-y-1">
+              <span className="text-[11px] font-mono uppercase tracking-[0.2em] text-accent font-semibold block">
+                LIVE REPOSITORY ARCHIVE
+              </span>
+              <h3 className="font-display text-xl sm:text-2xl font-bold text-foreground">
+                All Public Repositories ({repositories.length > 0 ? repositories.length : 10})
               </h3>
-              <p className="text-xs text-foreground-muted">
-                Live repositories synchronized with GitHub API
-              </p>
             </div>
-            <span className="text-xs font-mono text-foreground-subtle">
-              github.com/{profile.username}
-            </span>
+
+            {!loading && repositories.length > 0 && (
+              <div className="flex-balance gap-1.5">
+                {REPO_FILTERS.map((filter) => {
+                  const active = repoFilter === filter;
+                  return (
+                    <button
+                      key={filter}
+                      type="button"
+                      onClick={() => setRepoFilter(filter)}
+                      className={`text-xs px-3 py-1.5 rounded-full border font-mono transition-colors cursor-pointer ${
+                        active
+                          ? "bg-accent text-white border-accent font-semibold"
+                          : "bg-surface border-border text-foreground-muted hover:text-foreground hover:border-accent"
+                      }`}
+                    >
+                      {filter}
+                    </button>
+                  );
+                })}
+              </div>
+            )}
           </div>
 
-          {/* Filter Tabs */}
-          {!loading && repositories.length > 0 && (
-            <div className="flex flex-wrap items-center gap-2">
-              <span className="text-xs font-mono text-foreground-subtle mr-2">Filter:</span>
-              {FILTERS.map((filter) => {
-                const isActive = activeFilter === filter;
-                return (
-                  <button
-                    key={filter}
-                    type="button"
-                    onClick={() => setActiveFilter(filter)}
-                    className={`text-xs px-3 py-1 rounded border font-mono transition-colors ${
-                      isActive
-                        ? "bg-foreground text-background border-foreground font-medium"
-                        : "bg-surface border-border text-foreground-muted hover:text-foreground hover:border-accent"
-                    }`}
-                  >
-                    {filter}
-                  </button>
-                );
-              })}
-            </div>
-          )}
-
-          {/* Loading Skeleton */}
-          {loading && (
+          {loading ? (
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
               {[1, 2, 3, 4, 5, 6].map((sk) => (
                 <div
                   key={sk}
-                  className="p-4 rounded border border-border bg-surface animate-pulse space-y-3"
+                  className="p-5 rounded-2xl border border-border bg-surface animate-pulse space-y-3"
                 >
                   <div className="h-4 bg-surface-subtle rounded w-2/3" />
                   <div className="h-3 bg-surface-subtle rounded w-full" />
-                  <div className="h-3 bg-surface-subtle rounded w-4/5" />
-                  <div className="pt-2 flex justify-between">
-                    <div className="h-3 bg-surface-subtle rounded w-1/4" />
-                    <div className="h-3 bg-surface-subtle rounded w-1/4" />
-                  </div>
                 </div>
               ))}
             </div>
-          )}
-
-          {/* Repositories Grid */}
-          {!loading && (
-            <StaggerContainer className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-              {filteredRepositories.map((repo) => (
-                <StaggerItem key={repo.id}>
-                  <SmoothCard className="p-4 rounded-xl border border-border bg-surface hover:bg-surface-card hover:border-accent transition-all duration-150 flex flex-col justify-between space-y-3 shadow-sm h-full group">
-                    <div className="space-y-1.5">
-                      <div className="flex items-center justify-between">
-                        <div className="flex items-center gap-1.5">
-                          <GitBranch className="w-3.5 h-3.5 text-accent" />
-                          <span className="text-sm font-mono font-medium text-foreground group-hover:text-accent transition-colors truncate max-w-[170px]">
+          ) : (
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+              {filteredRepos.map((repo) => (
+                <TiltCard key={repo.id} cursorLabel="CODE">
+                  <a
+                    href={repo.html_url}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="h-full p-5 rounded-2xl border border-border bg-surface hover:border-accent transition-colors flex flex-col justify-between gap-3 group min-w-0"
+                  >
+                    <div className="space-y-1.5 min-w-0">
+                      <div className="flex items-center justify-between gap-2">
+                        <div className="flex items-center gap-2 min-w-0">
+                          <GitBranch className="w-3.5 h-3.5 text-accent shrink-0" />
+                          <span className="text-sm font-mono font-medium text-foreground group-hover:text-accent transition-colors truncate">
                             {repo.name}
                           </span>
                         </div>
-                        <span className="text-[10px] font-mono px-1.5 py-0.5 rounded bg-surface-subtle border border-border text-foreground-subtle">
-                          {repo.language || "Code"}
+                        <span className="text-[10px] font-mono px-2 py-0.5 rounded-full bg-background border border-border text-foreground-subtle shrink-0">
+                          {profile.projectLanguages[repo.name] || repo.language || "Code"}
                         </span>
                       </div>
 
@@ -416,36 +499,119 @@ export default function Projects() {
                       </p>
                     </div>
 
-                    <div className="pt-2 flex items-center justify-between text-xs font-mono text-foreground-subtle border-t border-border/50">
+                    <div className="pt-2.5 border-t border-border/70 flex items-center justify-between text-xs font-mono text-foreground-subtle">
                       <div className="flex items-center gap-3">
-                        <span className="flex items-center gap-1">
-                          <Star className="w-3 h-3 text-accent" />
+                        <span className="inline-flex items-center gap-1">
+                          <Star className="w-3.5 h-3.5 text-accent" />
                           <span>{repo.stargazers_count}</span>
                         </span>
-                        <span className="flex items-center gap-1">
-                          <GitFork className="w-3 h-3" />
+                        <span className="inline-flex items-center gap-1">
+                          <GitFork className="w-3.5 h-3.5" />
                           <span>{repo.forks_count}</span>
                         </span>
                       </div>
 
-                      <a
-                        href={repo.html_url}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="text-foreground-muted hover:text-accent inline-flex items-center gap-0.5 transition-colors"
-                      >
-                        <span>Code</span>
-                        <ArrowUpRight className="w-3 h-3" />
-                      </a>
+                      <span className="inline-flex items-center gap-1 text-foreground-muted group-hover:text-accent transition-colors">
+                        <span>GitHub</span>
+                        <ArrowUpRight className="w-3.5 h-3.5" />
+                      </span>
                     </div>
-                  </SmoothCard>
-                </StaggerItem>
+                  </a>
+                </TiltCard>
               ))}
-            </StaggerContainer>
+            </div>
           )}
         </div>
-
       </div>
+
+      {/* Native Case Study Dialog */}
+      <DialogModal
+        isOpen={Boolean(selectedProject)}
+        onClose={() => setSelectedProject(null)}
+        labelledBy="case-study-title"
+        maxWidthClass="max-w-2xl"
+      >
+        {selectedProject && (
+          <div className="space-y-6">
+            <div className="space-y-2 pr-10 border-b border-border pb-4">
+              <div className="flex items-center gap-2 text-xs font-mono text-accent">
+                <span>SPEC // {selectedProject.num}</span>
+                <span>·</span>
+                <span>{selectedProject.role}</span>
+              </div>
+              <h1
+                id="case-study-title"
+                className="font-display text-2xl sm:text-3xl font-bold text-foreground"
+              >
+                {selectedProject.title}
+              </h1>
+              <p className="text-xs font-mono text-foreground-subtle">
+                {selectedProject.stack} · {selectedProject.metric}
+              </p>
+            </div>
+
+            <div className="space-y-4">
+              <p className="text-sm sm:text-base text-foreground-muted leading-relaxed">
+                {selectedProject.summary}
+              </p>
+
+              <div className="p-4 rounded-xl border border-border bg-background space-y-1.5">
+                <span className="text-[10px] font-mono uppercase tracking-wider text-accent font-semibold block">
+                  System Architecture
+                </span>
+                <p className="text-xs sm:text-sm text-foreground leading-relaxed font-mono">
+                  {selectedProject.architectureNote}
+                </p>
+              </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                {selectedProject.highlights.map((h) => (
+                  <div
+                    key={h}
+                    className="px-3 py-2 rounded-lg border border-border bg-background text-xs font-mono text-foreground"
+                  >
+                    ✓ {h}
+                  </div>
+                ))}
+              </div>
+            </div>
+
+            <div className="pt-4 border-t border-border flex flex-wrap items-center justify-between gap-3">
+              {selectedProject.liveUrl.startsWith("http") &&
+              !selectedProject.liveUrl.includes("github.com") ? (
+                <Magnetic>
+                  <a
+                    href={selectedProject.liveUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-full bg-accent text-white text-xs font-mono font-semibold hover:bg-accent-hover transition-colors"
+                  >
+                    <Globe className="w-3.5 h-3.5" />
+                    <span>Open Live App</span>
+                    <ArrowUpRight className="w-3.5 h-3.5" />
+                  </a>
+                </Magnetic>
+              ) : (
+                <span className="text-xs font-mono text-foreground-subtle">
+                  Desktop / Mobile Repository Build
+                </span>
+              )}
+
+              <Magnetic>
+                <a
+                  href={selectedProject.githubUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-full border border-border bg-background hover:border-foreground text-xs font-mono text-foreground transition-colors"
+                >
+                  <Github className="w-3.5 h-3.5" />
+                  <span>View GitHub Source ↗</span>
+                </a>
+              </Magnetic>
+            </div>
+          </div>
+        )}
+      </DialogModal>
     </section>
   );
 }

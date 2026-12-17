@@ -1,225 +1,219 @@
 "use client";
 
 import { useState, useEffect } from "react";
-import Image from "next/image";
-import {
-  ArrowDown,
-  ArrowUpRight,
-  Github,
-  Linkedin,
-  MapPin,
-  GraduationCap,
-  FileDown,
-  Sparkles,
-  Code2,
-  Cpu,
-  Terminal,
-  Layers
-} from "lucide-react";
+import { ArrowDown, ArrowUpRight, Copy, Check } from "lucide-react";
+import { motion, useMotionTemplate, useMotionValue } from "framer-motion";
 import { profile } from "@/data/profile";
-import { FadeIn, SmoothCard } from "./MotionWrapper";
-import { motion } from "framer-motion";
+import HeroLanguageDock from "./HeroLanguageDock";
+import { Magnetic, RevealLine } from "./MotionPrimitives";
 
 export default function Hero() {
-  const [repoCount, setRepoCount] = useState<number>(7);
-  const [imgError, setImgError] = useState(false);
+  const [copied, setCopied] = useState(false);
+  const [repoCount, setRepoCount] = useState(15);
+
+  const mouseX = useMotionValue(-999);
+  const mouseY = useMotionValue(-999);
+  const spotlight = useMotionTemplate`radial-gradient(620px circle at ${mouseX}px ${mouseY}px, rgb(var(--accent-rgb) / 0.08), transparent 65%)`;
 
   useEffect(() => {
-    async function fetchCount() {
-      try {
-        const res = await fetch("/api/github");
-        if (res.ok) {
-          const data = await res.json();
-          if (data.repositories && Array.isArray(data.repositories)) {
-            setRepoCount(data.repositories.length);
-          }
+    fetch("/api/github")
+      .then((r) => (r.ok ? r.json() : null))
+      .then((data) => {
+        if (data?.repositories?.length) {
+          setRepoCount(data.repositories.length);
         }
-      } catch (e) {
-        // Fallback
-      }
-    }
-    fetchCount();
+      })
+      .catch(() => {});
   }, []);
+
+  const handleMouseMove = (e: React.MouseEvent<HTMLElement>) => {
+    const rect = e.currentTarget.getBoundingClientRect();
+    mouseX.set(e.clientX - rect.left);
+    mouseY.set(e.clientY - rect.top);
+  };
+
+  const handleCopy = async () => {
+    try {
+      await navigator.clipboard.writeText(profile.email);
+      setCopied(true);
+      setTimeout(() => setCopied(false), 1800);
+    } catch {
+      // Ignore
+    }
+  };
 
   return (
     <section
       id="hero"
-      className="pt-8 pb-14 sm:pt-14 sm:pb-18 md:pt-20 md:pb-22 max-w-4xl mx-auto px-5 sm:px-6 relative hero-glow overflow-hidden"
+      onMouseMove={handleMouseMove}
+      className="relative min-h-[calc(100dvh-4rem)] flex flex-col justify-center items-center overflow-hidden border-b border-border px-5 sm:px-8 pt-10 pb-24"
     >
-      {/* Decorative accent orb - top right */}
-      <div className="accent-orb absolute top-0 right-0 w-96 h-96 opacity-40" />
+      {/* Subtle Masked Architectural Dot Grid */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0 z-0 opacity-60"
+        style={{
+          backgroundImage:
+            "radial-gradient(circle, rgb(var(--foreground-rgb) / 0.14) 1px, transparent 1px)",
+          backgroundSize: "28px 28px",
+          maskImage:
+            "radial-gradient(ellipse 72% 64% at 50% 45%, #000 35%, transparent 100%)",
+          WebkitMaskImage:
+            "radial-gradient(ellipse 72% 64% at 50% 45%, #000 35%, transparent 100%)",
+        }}
+      />
 
-      <div className="grid grid-cols-1 md:grid-cols-12 gap-8 md:gap-10 items-start relative z-10">
+      {/* Pointer-Following Subtle Radial Spotlight */}
+      <motion.div
+        aria-hidden="true"
+        style={{ background: spotlight }}
+        className="pointer-events-none absolute inset-0 z-0"
+      />
 
-        {/* Left Editorial Content (7 cols) */}
-        <div className="md:col-span-7 space-y-6 sm:space-y-7">
+      {/* Centered Editorial Content */}
+      <div className="relative z-10 max-w-4xl w-full mx-auto flex flex-col items-center text-center gap-6 sm:gap-7">
+        {/* Live Minimal Identity Pill */}
+        <motion.div
+          initial={{ opacity: 0, y: -10 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.5, ease: [0.16, 1, 0.3, 1] }}
+          className="inline-flex flex-wrap items-center justify-center gap-2.5 px-4 py-1.5 rounded-full border border-border/80 bg-surface/75 backdrop-blur-md text-[11px] font-mono text-foreground-muted"
+        >
+          <span className="relative flex h-2 w-2">
+            <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-accent opacity-75" />
+            <span className="relative inline-flex rounded-full h-2 w-2 bg-accent" />
+          </span>
+          <span className="text-foreground font-medium">Raj Aryan</span>
+          <span className="text-foreground-subtle" aria-hidden="true">
+            ·
+          </span>
+          <span>SLIET Longowal &apos;26</span>
+          <span className="hidden sm:inline text-foreground-subtle" aria-hidden="true">
+            ·
+          </span>
+          <span className="hidden sm:inline tabular-nums text-foreground-subtle">
+            {repoCount} Open-Source Builds
+          </span>
+        </motion.div>
 
-          {/* Section Tag */}
-          <FadeIn delay={0.05} direction="up">
-            <div className="flex items-center gap-2">
-              <span className="text-[10px] sm:text-[11px] font-mono font-medium tracking-[0.2em] uppercase text-accent bg-accent-muted px-2.5 py-1 rounded">
-                01 — SOFTWARE DEVELOPER · ENGINEERING STUDENT
-              </span>
-            </div>
-          </FadeIn>
+        {/* Sleek Modern Architectural Display Title */}
+        <h1 className="font-sans font-bold tracking-[-0.04em] text-foreground leading-[1.03] text-[clamp(2.15rem,5.5vw,4.65rem)]">
+          <RevealLine immediate delay={0.05}>
+            <span>Engineering </span>
+            <span className="font-serif italic font-normal text-accent px-0.5">
+              intelligent
+            </span>
+          </RevealLine>
+          <RevealLine immediate delay={0.14}>
+            <span>systems &amp; </span>
+            <span className="font-serif italic font-normal text-foreground-muted">
+              living 3D
+            </span>
+            <span> webs.</span>
+          </RevealLine>
+        </h1>
 
-          {/* Main Typography */}
-          <FadeIn delay={0.15} direction="up" className="space-y-3 sm:space-y-4">
-            <h1 className="text-3xl sm:text-5xl md:text-6xl font-medium tracking-tight text-foreground leading-[1.12]">
-              Hi, I&apos;m <span className="gradient-text font-semibold">{profile.displayName}</span>.
-            </h1>
-            <p className="text-base sm:text-xl text-foreground-muted font-normal leading-relaxed tracking-tight font-sans">
-              {profile.bio}
-            </p>
-          </FadeIn>
+        {/* Crisp Manifesto */}
+        <motion.p
+          initial={{ opacity: 0, y: 12 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.6, delay: 0.22, ease: [0.16, 1, 0.3, 1] }}
+          className="text-sm sm:text-base md:text-lg text-foreground-muted leading-relaxed max-w-xl mx-auto"
+        >
+          {profile.bio}
+        </motion.p>
 
-          {/* Action Links & Download Resume Button */}
-          <FadeIn delay={0.25} direction="up">
-            <div className="pt-2 flex flex-wrap items-center gap-2.5 sm:gap-3">
+        {/* Centered Single-Row Magnetic Action Cluster */}
+        <motion.div
+          initial={{ opacity: 0, y: 12 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.6, delay: 0.3, ease: [0.16, 1, 0.3, 1] }}
+          className="flex flex-wrap items-center justify-center gap-3 text-xs sm:text-[13px] font-mono pt-1"
+        >
+          <Magnetic>
+            <a
+              href="#projects"
+              data-cursor="EXPLORE"
+              className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-accent text-white font-semibold hover:bg-accent-hover transition-colors shadow-lg shadow-accent/20"
+            >
+              <span>Explore Works</span>
+              <ArrowDown className="w-3.5 h-3.5" />
+            </a>
+          </Magnetic>
 
-              {/* View Projects CTA */}
-              <motion.a
-                whileHover={{ scale: 1.02 }}
-                whileTap={{ scale: 0.98 }}
-                href="#projects"
-                className="inline-flex items-center gap-2 px-4 py-2.5 rounded bg-foreground text-background text-xs sm:text-sm font-medium hover:bg-foreground-muted transition-colors duration-150 shadow-sm touch-manipulation font-mono relative overflow-hidden hover-shine"
-              >
-                <span>View Projects</span>
-                <ArrowDown className="w-3.5 h-3.5" />
-              </motion.a>
+          <Magnetic>
+            <button
+              type="button"
+              onClick={handleCopy}
+              data-cursor="COPY"
+              title={profile.email}
+              className="inline-flex items-center gap-2 px-4 py-2.5 rounded-full border border-border bg-surface/80 hover:border-accent hover:text-accent text-foreground transition-colors"
+            >
+              {copied ? (
+                <>
+                  <Check className="w-3.5 h-3.5 text-accent-pine" />
+                  <span className="text-accent-pine">Copied Email</span>
+                </>
+              ) : (
+                <>
+                  <Copy className="w-3.5 h-3.5 text-foreground-muted" />
+                  <span>Copy Email</span>
+                </>
+              )}
+            </button>
+          </Magnetic>
 
-              {/* Download Resume Button (Opens /resume in New Tab) */}
-              <motion.a
-                whileHover={{ scale: 1.02 }}
-                whileTap={{ scale: 0.98 }}
+          <div className="flex items-center gap-2 pl-1">
+            <Magnetic>
+              <a
                 href="/resume"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center gap-1.5 px-3.5 sm:px-4 py-2.5 rounded border border-border bg-surface text-foreground text-xs sm:text-sm font-medium hover:bg-surface-card hover:border-accent transition-all duration-150 shadow-sm touch-manipulation font-mono"
-                title="View and Print Resume (PDF)"
+                data-cursor="PDF"
+                className="inline-flex items-center gap-1 px-3 py-2 rounded-full text-foreground-muted hover:text-foreground hover:bg-surface transition-colors"
               >
-                <FileDown className="w-4 h-4 text-accent" />
-                <span>View Resume (PDF)</span>
-              </motion.a>
+                <span>Resume</span>
+                <ArrowUpRight className="w-3.5 h-3.5" />
+              </a>
+            </Magnetic>
 
-              {/* GitHub */}
-              <motion.a
-                whileHover={{ scale: 1.02 }}
-                whileTap={{ scale: 0.98 }}
+            <Magnetic>
+              <a
                 href={profile.social.github}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center gap-1.5 px-3.5 sm:px-4 py-2.5 rounded border border-border bg-surface text-foreground text-xs sm:text-sm font-medium hover:bg-surface-card hover:border-accent transition-all duration-150 shadow-sm touch-manipulation font-mono"
+                data-cursor="GIT"
+                className="inline-flex items-center gap-1 px-3 py-2 rounded-full text-foreground-muted hover:text-foreground hover:bg-surface transition-colors"
               >
-                <Github className="w-3.5 h-3.5" />
                 <span>GitHub</span>
-                <ArrowUpRight className="w-3 h-3 text-foreground-subtle" />
-              </motion.a>
+                <ArrowUpRight className="w-3.5 h-3.5" />
+              </a>
+            </Magnetic>
 
-              {/* LinkedIn */}
-              <motion.a
-                whileHover={{ scale: 1.02 }}
-                whileTap={{ scale: 0.98 }}
+            <Magnetic>
+              <a
                 href={profile.social.linkedin}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center gap-1.5 px-3.5 sm:px-4 py-2.5 rounded border border-border bg-surface text-foreground text-xs sm:text-sm font-medium hover:bg-surface-card hover:border-accent transition-all duration-150 shadow-sm touch-manipulation font-mono"
+                data-cursor="IN"
+                className="inline-flex items-center gap-1 px-3 py-2 rounded-full text-foreground-muted hover:text-foreground hover:bg-surface transition-colors"
               >
-                <Linkedin className="w-3.5 h-3.5" />
                 <span>LinkedIn</span>
-                <ArrowUpRight className="w-3 h-3 text-foreground-subtle" />
-              </motion.a>
+                <ArrowUpRight className="w-3.5 h-3.5" />
+              </a>
+            </Magnetic>
+          </div>
+        </motion.div>
 
-            </div>
-          </FadeIn>
-
-          {/* Editorial Micro Metadata */}
-          <FadeIn delay={0.35} direction="up">
-            <div className="pt-4 border-t border-border/80 flex flex-wrap items-center gap-x-5 gap-y-2 text-xs font-mono text-foreground-subtle">
-              <div className="flex items-center gap-1.5">
-                <GraduationCap className="w-3.5 h-3.5 text-accent" />
-                <span>Engineering Student · SLIET Longowal</span>
-              </div>
-              <div className="flex items-center gap-1.5">
-                <MapPin className="w-3.5 h-3.5 text-accent" />
-                <span>{profile.location} ({profile.timezone})</span>
-              </div>
-            </div>
-          </FadeIn>
-
-        </div>
-
-        {/* Right Column: Profile Avatar Branding & Live GitHub Metadata (5 cols) */}
-        <div className="md:col-span-5 md:pl-2 space-y-4">
-          <FadeIn delay={0.2} direction="up">
-
-            <SmoothCard className="bg-surface border border-border rounded-lg p-5 sm:p-6 space-y-4 shadow-sm hover:shadow-md transition-all backdrop-blur-sm">
-
-              {/* Professional Profile Avatar Header with Real Profile Photo */}
-              <div className="flex items-center gap-4 border-b border-border/70 pb-4">
-                <div className="w-16 h-16 rounded-full border-2 border-accent/60 relative overflow-hidden flex-shrink-0 shadow-sm bg-surface-subtle flex items-center justify-center">
-                  {!imgError ? (
-                    <img
-                      src="https://avatars.githubusercontent.com/u/126401415?v=4"
-                      alt="Raj Aryan"
-                      className="w-full h-full object-cover"
-                      onError={() => setImgError(true)}
-                    />
-                  ) : (
-                    <span className="text-accent font-mono text-xl font-bold">RA</span>
-                  )}
-                  <div className="absolute bottom-0 right-0 w-3.5 h-3.5 rounded-full bg-accent border-2 border-surface" title="Active" />
-                </div>
-
-                <div className="space-y-0.5">
-                  <div className="flex items-center gap-1.5">
-                    <h2 className="text-base font-medium text-foreground tracking-tight">
-                      Raj Aryan
-                    </h2>
-                    <span className="w-2 h-2 rounded-full bg-accent animate-pulse" title="Active & Building" />
-                  </div>
-                  <p className="text-xs font-mono text-foreground-muted">
-                    @rajaryan2204 · SLIET &apos;26
-                  </p>
-                </div>
-              </div>
-
-              {/* Institution */}
-              <div className="space-y-1">
-                <span className="text-[10px] font-mono text-foreground-subtle uppercase tracking-wider block">
-                  Institution & Education
-                </span>
-                <p className="text-xs sm:text-sm font-medium text-foreground">
-                  Sant Longowal Institute of Engineering & Technology (SLIET)
-                </p>
-              </div>
-
-              {/* Discipline */}
-              <div className="space-y-1 pt-2 border-t border-border/50">
-                <span className="text-[10px] font-mono text-foreground-subtle uppercase tracking-wider block">
-                  Focus
-                </span>
-                <p className="text-xs text-foreground font-mono bg-surface-subtle p-2 rounded border border-border/60">
-                  Software Engineering & Intelligent Systems
-                </p>
-              </div>
-
-              {/* Live Dynamic Stats (Fetched from API) */}
-              <div className="grid grid-cols-2 gap-3 pt-2 text-xs font-mono border-t border-border/50">
-                <div>
-                  <span className="text-foreground-subtle block text-[10px] uppercase tracking-wider">GitHub Repos</span>
-                  <span className="text-accent font-semibold text-xs sm:text-sm">{repoCount} Public Repos Live</span>
-                </div>
-                <div>
-                  <span className="text-foreground-subtle block text-[10px] uppercase tracking-wider">Status</span>
-                  <span className="text-foreground font-medium text-xs">Open for Collab</span>
-                </div>
-              </div>
-
-            </SmoothCard>
-          </FadeIn>
-        </div>
-
+        {/* Centered Interactive Tech Stack Logos */}
+        <motion.div
+          initial={{ opacity: 0, y: 12 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.6, delay: 0.36, ease: [0.16, 1, 0.3, 1] }}
+          className="w-full pt-3"
+        >
+          <HeroLanguageDock />
+        </motion.div>
       </div>
     </section>
   );

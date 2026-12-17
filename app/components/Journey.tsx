@@ -1,64 +1,90 @@
 "use client";
 
+import { useRef } from "react";
+import { motion, useScroll, useTransform } from "framer-motion";
 import { profile } from "@/data/profile";
-import { FadeIn, StaggerContainer, StaggerItem } from "./MotionWrapper";
-import { Calendar } from "lucide-react";
+import { RevealLine } from "./MotionPrimitives";
 
 export default function Journey() {
   const { journey } = profile;
+  const containerRef = useRef<HTMLDivElement>(null);
+  const { scrollYProgress } = useScroll({
+    target: containerRef,
+    offset: ["start 80%", "end 60%"],
+  });
+  const spineScaleY = useTransform(scrollYProgress, [0, 1], [0, 1]);
 
   return (
     <section
       id="journey"
-      className="py-16 md:py-24 border-t border-border max-w-4xl mx-auto px-5 sm:px-6"
+      className="py-20 md:py-28 max-w-6xl mx-auto px-5 sm:px-8 border-b border-border"
     >
-      <div className="space-y-10">
-
-        {/* Section Header */}
-        <FadeIn delay={0.05}>
-          <div className="flex flex-col sm:flex-row sm:items-baseline justify-between gap-2 border-b border-border/80 pb-4">
-            <div>
-              <span className="text-[11px] font-mono font-medium tracking-[0.2em] uppercase text-accent block">
-                08 / TIMELINE
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 items-start">
+        <div className="lg:col-span-4 lg:sticky lg:top-16 space-y-3">
+          <span className="text-[11px] font-mono uppercase tracking-[0.22em] text-accent font-semibold block">
+            05 // TIMELINE
+          </span>
+          <h2 className="font-display text-3xl sm:text-5xl font-bold tracking-tight text-foreground leading-tight">
+            <RevealLine>
+              Evolution &amp;{" "}
+              <span className="font-serif italic font-normal text-accent">
+                milestones.
               </span>
-              <h2 className="text-2xl sm:text-3xl font-medium tracking-tight text-foreground">
-                Journey & Milestones
-              </h2>
-            </div>
-            <span className="text-xs font-mono text-foreground-subtle">
-              Academic & Engineering Evolution
-            </span>
-          </div>
-        </FadeIn>
+            </RevealLine>
+          </h2>
+          <p className="text-xs font-mono text-foreground-subtle pt-1 leading-relaxed">
+            From early automation scripts to SIH 2026 and 3D WebGL systems.
+          </p>
+        </div>
 
-        {/* Clean Editorial Timeline Rows with Smooth Stagger */}
-        <StaggerContainer className="space-y-8 max-w-3xl">
+        {/* Scroll-Drawn Animated Spine Timeline */}
+        <div ref={containerRef} className="lg:col-span-8 relative pl-8 sm:pl-10 space-y-10">
+          {/* Background track */}
+          <div
+            aria-hidden="true"
+            className="absolute left-2.5 sm:left-3 top-2 bottom-2 w-[2px] bg-border"
+          />
+          {/* Animated coral progress spine */}
+          <motion.div
+            aria-hidden="true"
+            style={{ scaleY: spineScaleY }}
+            className="absolute left-2.5 sm:left-3 top-2 bottom-2 w-[2px] bg-accent origin-top"
+          />
+
           {journey.map((item, index) => (
-            <StaggerItem key={index} className="space-y-2 group">
-              <div className="flex items-center gap-4">
-                <span className="text-sm font-mono font-semibold text-accent select-none">
-                  {item.year}
-                </span>
-                <div className="h-[1px] flex-grow bg-border group-hover:bg-accent transition-colors duration-200" />
-                {item.tag && (
-                  <span className="text-[10px] font-mono uppercase tracking-wider px-2 py-0.5 rounded bg-surface border border-border text-foreground-subtle">
-                    {item.tag}
-                  </span>
-                )}
-              </div>
+            <motion.div
+              key={index}
+              initial={{ opacity: 0, x: -16 }}
+              whileInView={{ opacity: 1, x: 0 }}
+              viewport={{ once: true, amount: 0.25 }}
+              transition={{ duration: 0.5, delay: index * 0.06, ease: [0.16, 1, 0.3, 1] }}
+              className="relative group"
+            >
+              {/* Animated node dot */}
+              <span className="absolute -left-[27px] sm:-left-[31px] top-1.5 w-3.5 h-3.5 rounded-full bg-background border-2 border-accent group-hover:scale-125 group-hover:bg-accent transition-all" />
 
-              <div className="pl-0 sm:pl-4 space-y-1">
-                <h3 className="text-lg font-medium text-foreground tracking-tight group-hover:translate-x-1 transition-transform">
+              <div className="space-y-2 pb-2">
+                <div className="flex flex-wrap items-center gap-3">
+                  <span className="font-display text-2xl font-bold text-accent tabular-nums">
+                    {item.year}
+                  </span>
+                  {item.tag && (
+                    <span className="text-[10px] font-mono uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-surface border border-border text-foreground-subtle">
+                      {item.tag}
+                    </span>
+                  )}
+                </div>
+
+                <h3 className="font-display text-xl font-bold text-foreground tracking-tight group-hover:text-accent transition-colors">
                   {item.title}
                 </h3>
-                <p className="text-sm text-foreground-muted leading-relaxed max-w-2xl">
+                <p className="text-sm sm:text-base text-foreground-muted leading-relaxed">
                   {item.description}
                 </p>
               </div>
-            </StaggerItem>
+            </motion.div>
           ))}
-        </StaggerContainer>
-
+        </div>
       </div>
     </section>
   );
