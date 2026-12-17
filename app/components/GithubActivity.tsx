@@ -76,7 +76,7 @@ export default function GithubActivity() {
           <motion.div
             initial={{ opacity: 0, y: 18 }}
             whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true, amount: 0.2 }}
+            viewport={{ once: true, amount: "some" }}
             transition={{ duration: 0.55 }}
             className="rounded-3xl border border-border bg-surface overflow-hidden"
           >

@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState } from "react";
 import { ArrowDown, ArrowUpRight, Copy, Check } from "lucide-react";
 import { motion, useMotionTemplate, useMotionValue } from "framer-motion";
 import { profile } from "@/data/profile";
@@ -9,22 +9,10 @@ import { Magnetic, RevealLine } from "./MotionPrimitives";
 
 export default function Hero() {
   const [copied, setCopied] = useState(false);
-  const [repoCount, setRepoCount] = useState(15);
 
   const mouseX = useMotionValue(-999);
   const mouseY = useMotionValue(-999);
   const spotlight = useMotionTemplate`radial-gradient(620px circle at ${mouseX}px ${mouseY}px, rgb(var(--accent-rgb) / 0.075), transparent 65%)`;
-
-  useEffect(() => {
-    fetch("/api/github")
-      .then((r) => (r.ok ? r.json() : null))
-      .then((data) => {
-        if (data?.repositories?.length) {
-          setRepoCount(data.repositories.length);
-        }
-      })
-      .catch(() => {});
-  }, []);
 
   const handleMouseMove = (e: React.MouseEvent<HTMLElement>) => {
     const rect = e.currentTarget.getBoundingClientRect();
@@ -46,7 +34,7 @@ export default function Hero() {
     <section
       id="hero"
       onMouseMove={handleMouseMove}
-      className="relative min-h-[calc(100dvh-4rem)] flex items-center overflow-hidden border-b border-border px-5 sm:px-8 pt-5 sm:pt-8 pb-24"
+      className="relative min-h-[calc(100dvh-4rem)] flex items-center overflow-hidden border-b border-border px-4 sm:px-8 pt-4 sm:pt-8 pb-24"
     >
       {/* Subtle Masked Architectural Dot Grid */}
       <div
@@ -78,50 +66,29 @@ export default function Hero() {
               initial={{ opacity: 0, y: -8 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.5, ease: [0.16, 1, 0.3, 1] }}
-              className="inline-flex flex-wrap items-center gap-2 px-3.5 py-1.5 rounded-full border border-border/80 bg-surface/75 text-[11px] font-mono text-foreground-muted"
+              className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full border border-border/80 bg-surface/75 text-[11px] font-mono text-foreground-muted"
             >
               <span className="relative flex h-2 w-2">
                 <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-accent opacity-75" />
                 <span className="relative inline-flex rounded-full h-2 w-2 bg-accent" />
               </span>
               <span className="text-foreground font-medium">Raj Aryan</span>
-              <span className="text-foreground-subtle" aria-hidden="true">
-                ·
-              </span>
-              <span>SLIET &apos;26</span>
-              <span className="text-foreground-subtle" aria-hidden="true">
-                ·
-              </span>
-              <span className="tabular-nums text-foreground-subtle">
-                {repoCount} Repos
-              </span>
             </motion.div>
 
-            <h1 className="font-sans font-bold tracking-[-0.04em] text-foreground leading-[1.06] text-[clamp(1.9rem,3.4vw,3.1rem)]">
+            <h1 className="font-sans font-bold tracking-[-0.04em] text-foreground leading-[1.02] text-[clamp(2.6rem,5.4vw,4.5rem)]">
               <RevealLine immediate delay={0.05}>
-                <span>Engineering</span>
-              </RevealLine>
-              <RevealLine immediate delay={0.14}>
-                <span className="font-serif italic font-normal text-accent">
-                  computer vision,
-                </span>
-              </RevealLine>
-              <RevealLine immediate delay={0.22}>
-                <span className="font-serif italic font-normal text-foreground-muted">
-                  3D web
-                </span>{" "}
-                <span>&amp; apps.</span>
+                <span>Developer</span>
+                <span className="text-accent">.</span>
               </RevealLine>
             </h1>
 
             <motion.p
               initial={{ opacity: 0, y: 12 }}
               animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.6, delay: 0.25, ease: [0.16, 1, 0.3, 1] }}
-              className="text-sm sm:text-base text-foreground-muted leading-relaxed max-w-md"
+              transition={{ duration: 0.6, delay: 0.2, ease: [0.16, 1, 0.3, 1] }}
+              className="text-base sm:text-lg text-foreground-muted leading-relaxed max-w-md"
             >
-              Instrumentation &amp; Control student at SLIET crafting YOLOv8 vision
-              tools, Indic voice AI, Flutter apps, and Three.js experiences.
+              Student at Sant Longowal Institute of Engineering and Technology
             </motion.p>
 
             {/* Primary Magnetic Controls */}

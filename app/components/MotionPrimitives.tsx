@@ -64,7 +64,7 @@ export function RevealLine({
   className?: string;
 }) {
   const ref = useRef<HTMLSpanElement>(null);
-  const inView = useInView(ref, { once: true, amount: 0.05 });
+  const inView = useInView(ref, { once: true, amount: "some" });
   const shouldShow = immediate || inView;
 
   return (
@@ -89,7 +89,7 @@ export function AnimatedRule({ className = "" }: { className?: string }) {
     <motion.div
       initial={{ scaleX: 0 }}
       whileInView={{ scaleX: 1 }}
-      viewport={{ once: true, amount: 0.5 }}
+      viewport={{ once: true, amount: "some" }}
       transition={{ duration: 0.75, ease: [0.16, 1, 0.3, 1] }}
       className={`h-[1px] w-full bg-border origin-left ${className}`}
     />
@@ -171,7 +171,7 @@ export function CountUp({
   prefix?: string;
 }) {
   const ref = useRef<HTMLSpanElement>(null);
-  const inView = useInView(ref, { once: true, amount: 0.3 });
+  const inView = useInView(ref, { once: true, amount: "some" });
   const [val, setVal] = useState(0);
 
   useEffect(() => {

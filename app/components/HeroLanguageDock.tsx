@@ -188,16 +188,21 @@ const LANGUAGES: LanguageItem[] = [
   },
 ];
 
-export default function HeroLanguageDock() {
+export default function HeroLanguageDock({
+  onSelectSkill,
+}: {
+  onSelectSkill?: (skillName: string) => void;
+}) {
   const [selectedId, setSelectedId] = useState<string>(LANGUAGES[0].id);
   const [pulseCount, setPulseCount] = useState(0);
 
   const activeIndex = LANGUAGES.findIndex((l) => l.id === selectedId);
   const active = LANGUAGES[activeIndex >= 0 ? activeIndex : 0];
 
-  const handleSelect = (id: string) => {
+  const handleSelect = (id: string, name: string) => {
     setSelectedId(id);
     setPulseCount((c) => c + 1);
+    onSelectSkill?.(name);
   };
 
   return (
@@ -214,7 +219,7 @@ export default function HeroLanguageDock() {
             <motion.button
               key={lang.id}
               type="button"
-              onClick={() => handleSelect(lang.id)}
+              onClick={() => handleSelect(lang.id, lang.name)}
               whileHover={{ y: -3, scale: 1.08 }}
               whileTap={{ scale: 0.92 }}
               transition={{ type: "spring", stiffness: 420, damping: 22 }}

@@ -28,7 +28,7 @@ export default function Currently() {
                 key={entry.label}
                 initial={{ opacity: 0, y: 12 }}
                 whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true, amount: 0.2 }}
+                viewport={{ once: true, amount: "some" }}
                 transition={{ duration: 0.45, delay: idx * 0.06 }}
                 className="py-7 sm:px-6 first:sm:pl-0 last:sm:pr-0 group hover:bg-surface/70 transition-colors space-y-3"
               >

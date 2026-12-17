@@ -23,6 +23,7 @@ interface CodeToken {
 
 interface CodeSnippet {
   filename: string;
+  runTitle: string;
   lines: CodeToken[][];
   terminal: { text: string; color: string }[];
 }
@@ -30,16 +31,13 @@ interface CodeSnippet {
 const CODE_SNIPPETS: CodeSnippet[] = [
   {
     filename: "visionx.py",
+    runTitle: "YOLOv8 DETECT // 60 FPS",
     lines: [
       [
         { text: "from ", color: "#FF5226" },
         { text: "ultralytics ", color: "#7DD3FC" },
         { text: "import ", color: "#FF5226" },
         { text: "YOLO", color: "#FDE68A" },
-      ],
-      [
-        { text: "import ", color: "#FF5226" },
-        { text: "cv2", color: "#7DD3FC" },
       ],
       [
         { text: "model ", color: "#E5E7EB" },
@@ -49,31 +47,28 @@ const CODE_SNIPPETS: CodeSnippet[] = [
         { text: ")", color: "#FDE68A" },
       ],
       [
-        { text: "while ", color: "#FF5226" },
-        { text: "cam.isOpened():", color: "#7DD3FC" },
-      ],
-      [
-        { text: "  hits ", color: "#E5E7EB" },
+        { text: "hits ", color: "#E5E7EB" },
         { text: "= ", color: "#9CA3AF" },
         { text: "model.track(", color: "#7DD3FC" },
         { text: "frame", color: "#E5E7EB" },
         { text: ")", color: "#7DD3FC" },
       ],
       [
-        { text: "  emit(", color: "#FDE68A" },
-        { text: '"60fps · tracked"', color: "#6EE7B7" },
+        { text: "print(", color: "#FDE68A" },
+        { text: '"active: 98.4%"', color: "#6EE7B7" },
         { text: ")", color: "#FDE68A" },
       ],
     ],
     terminal: [
       { text: "$ python visionx.py", color: "#9CA3AF" },
-      { text: "✓ CUDA/MPS ready", color: "#6EE7B7" },
-      { text: "> objects: 4 · 11ms", color: "#7DD3FC" },
-      { text: "> status: STREAMING ●", color: "#FF5226" },
+      { text: "✓ model loaded (11ms)", color: "#6EE7B7" },
+      { text: "> objects: [dev, desk]", color: "#7DD3FC" },
+      { text: "▶ EXECUTED · OK", color: "#10B981" },
     ],
   },
   {
     filename: "techfest-3d.tsx",
+    runTitle: "WEBGL SCENE // RENDERING",
     lines: [
       [
         { text: "export function ", color: "#FF5226" },
@@ -89,17 +84,9 @@ const CODE_SNIPPETS: CodeSnippet[] = [
         { text: ")", color: "#FDE68A" },
       ],
       [
-        { text: "  useFrame((", color: "#7DD3FC" },
-        { text: "state", color: "#E5E7EB" },
-        { text: ") => {", color: "#7DD3FC" },
-      ],
-      [
-        { text: "    rig.orbit(", color: "#E5E7EB" },
-        { text: "state.pointer", color: "#7DD3FC" },
-        { text: ")", color: "#E5E7EB" },
-      ],
-      [
-        { text: "  })", color: "#7DD3FC" },
+        { text: "  useFrame(() => ", color: "#7DD3FC" },
+        { text: "rig.animate()", color: "#E5E7EB" },
+        { text: ")", color: "#7DD3FC" },
       ],
       [
         { text: "  return ", color: "#FF5226" },
@@ -108,12 +95,14 @@ const CODE_SNIPPETS: CodeSnippet[] = [
     ],
     terminal: [
       { text: "$ next dev --turbo", color: "#9CA3AF" },
-      { text: "✓ built GLB scene", color: "#6EE7B7" },
+      { text: "✓ compiled 3D scene", color: "#6EE7B7" },
       { text: "> drawCalls: 42 @ 60fps", color: "#7DD3FC" },
-      { text: "> raj@sliet :: LIVE ●", color: "#FF5226" },
+      { text: "▶ RUNNING · LIVE", color: "#10B981" },
     ],
   },
 ];
+
+const CYCLE_DURATION = 8.4; // seconds: type (0-4.2) -> reach & click mouse (4.2-5.4) -> distinct Run effect (5.4-8.4)
 
 export default function HeroStudio3D() {
   const containerRef = useRef<HTMLDivElement>(null);
@@ -194,7 +183,20 @@ export default function HeroStudio3D() {
     const modelPivot = new THREE.Group();
     scene.add(modelPivot);
 
-    // Dynamic Live Coding Monitor CanvasTexture
+    // Click ripple ring floating over SculptedMouse
+    const clickRingGeo = new THREE.RingGeometry(0.06, 0.085, 36);
+    const clickRingMat = new THREE.MeshBasicMaterial({
+      color: 0xff5226,
+      transparent: true,
+      opacity: 0,
+      side: THREE.DoubleSide,
+    });
+    const mouseClickRing = new THREE.Mesh(clickRingGeo, clickRingMat);
+    mouseClickRing.rotation.x = -Math.PI / 2;
+    mouseClickRing.position.set(0.42, 0.06, 0.24);
+    modelPivot.add(mouseClickRing);
+
+    // Dynamic Live Coding + Run Preview Monitor CanvasTexture
     const codeCanvas = document.createElement("canvas");
     codeCanvas.width = 1024;
     codeCanvas.height = 400;
@@ -202,95 +204,185 @@ export default function HeroStudio3D() {
     const codeTexture = new THREE.CanvasTexture(codeCanvas);
     codeTexture.colorSpace = THREE.SRGBColorSpace;
 
-    const drawCodeScreen = (charBudget: number, snippetIdx: number, blinkOn: boolean) => {
+    const drawCodeScreen = (
+      charBudget: number,
+      snippetIdx: number,
+      blinkOn: boolean,
+      cycleT: number,
+      runTime: number
+    ) => {
       if (!cctx) return;
       const snip = CODE_SNIPPETS[snippetIdx % CODE_SNIPPETS.length];
       const w = codeCanvas.width;
       const h = codeCanvas.height;
 
-      // Clean Dark IDE Canvas
+      const isMovingMouse = cycleT >= 4.2 && cycleT < 5.35;
+      const isRunning = cycleT >= 5.35;
+
       cctx.fillStyle = "#0B0D12";
       cctx.fillRect(0, 0, w, h);
 
-      // Window top bar
+      // IDE Top Chrome
       cctx.fillStyle = "#141821";
-      cctx.fillRect(0, 0, w, 46);
+      cctx.fillRect(0, 0, w, 50);
       cctx.fillStyle = "#FF5226";
       cctx.beginPath();
-      cctx.arc(32, 23, 6, 0, Math.PI * 2);
+      cctx.arc(32, 25, 6, 0, Math.PI * 2);
       cctx.fill();
       cctx.fillStyle = "#F59E0B";
       cctx.beginPath();
-      cctx.arc(54, 23, 6, 0, Math.PI * 2);
+      cctx.arc(54, 25, 6, 0, Math.PI * 2);
       cctx.fill();
       cctx.fillStyle = "#10B981";
       cctx.beginPath();
-      cctx.arc(76, 23, 6, 0, Math.PI * 2);
+      cctx.arc(76, 25, 6, 0, Math.PI * 2);
       cctx.fill();
 
-      // Active file tab pill
+      // Active File Tab
       cctx.fillStyle = "#0B0D12";
-      cctx.fillRect(108, 8, 220, 38);
+      cctx.fillRect(108, 8, 220, 42);
       cctx.fillStyle = "#FF5226";
       cctx.fillRect(108, 8, 220, 3);
       cctx.fillStyle = "#F4F1EA";
       cctx.font = "600 18px ui-monospace, SFMono-Regular, Menlo, monospace";
-      cctx.fillText(snip.filename, 128, 32);
+      cctx.fillText(snip.filename, 128, 34);
 
-      // Divider between code editor & live terminal
-      const splitX = 640;
+      // Clickable ▶ Run Button on IDE Toolbar
+      const runBtnX = w - 165;
+      const runBtnY = 9;
+      const runBtnW = 140;
+      const runBtnH = 32;
+      const btnClicked = cycleT >= 4.85 && cycleT < 5.35;
+      cctx.fillStyle = isRunning
+        ? "#10B981"
+        : btnClicked
+        ? "#FF5226"
+        : isMovingMouse
+        ? "rgba(255, 82, 38, 0.28)"
+        : "rgba(16, 185, 129, 0.22)";
+      cctx.beginPath();
+      cctx.roundRect(runBtnX, runBtnY, runBtnW, runBtnH, 16);
+      cctx.fill();
+      cctx.strokeStyle = isRunning ? "#10B981" : "#FF5226";
+      cctx.lineWidth = 1.5;
+      cctx.stroke();
+
+      cctx.fillStyle = isRunning || btnClicked ? "#07080A" : "#F4F1EA";
+      cctx.font = "700 15px ui-monospace, SFMono-Regular, Menlo, monospace";
+      cctx.fillText(isRunning ? "● RUNNING" : "▶ RUN", runBtnX + 28, runBtnY + 21);
+
+      const splitX = 600;
       cctx.strokeStyle = "rgba(255,255,255,0.08)";
       cctx.lineWidth = 2;
       cctx.beginPath();
-      cctx.moveTo(splitX, 46);
+      cctx.moveTo(splitX, 50);
       cctx.lineTo(splitX, h);
       cctx.stroke();
 
-      // Code lines with syntax highlighting & typing progression
-      cctx.font = "500 22px ui-monospace, SFMono-Regular, Menlo, monospace";
-      let remaining = charBudget;
-      let cursorLine = 0;
-      let cursorX = 76;
+      // Left Pane: Either Syntax Code OR Live Visual Execution HUD during Run!
+      if (!isRunning) {
+        cctx.font = "500 22px ui-monospace, SFMono-Regular, Menlo, monospace";
+        let remaining = charBudget;
+        let cursorLine = 0;
+        let cursorX = 72;
 
-      snip.lines.forEach((lineTokens, rowIdx) => {
-        const y = 96 + rowIdx * 46;
-        // Line number
-        cctx.fillStyle = "rgba(156,163,175,0.45)";
-        cctx.fillText(`0${rowIdx + 1}`, 24, y);
+        snip.lines.forEach((lineTokens, rowIdx) => {
+          const y = 108 + rowIdx * 56;
+          cctx.fillStyle = "rgba(156,163,175,0.45)";
+          cctx.fillText(`0${rowIdx + 1}`, 24, y);
 
-        let x = 76;
-        for (const tok of lineTokens) {
-          if (remaining <= 0) break;
-          const visibleText = tok.text.slice(0, remaining);
-          remaining -= visibleText.length;
-          cctx.fillStyle = tok.color;
-          cctx.fillText(visibleText, x, y);
-          x += cctx.measureText(visibleText).width;
-          cursorLine = rowIdx;
-          cursorX = x;
+          let x = 72;
+          for (const tok of lineTokens) {
+            if (remaining <= 0) break;
+            const visibleText = tok.text.slice(0, remaining);
+            remaining -= visibleText.length;
+            cctx.fillStyle = tok.color;
+            cctx.fillText(visibleText, x, y);
+            x += cctx.measureText(visibleText).width;
+            cursorLine = rowIdx;
+            cursorX = x;
+          }
+        });
+
+        if (blinkOn && !isMovingMouse) {
+          cctx.fillStyle = "#FF5226";
+          cctx.fillRect(cursorX + 4, 108 + cursorLine * 56 - 20, 4, 26);
         }
-      });
+      } else {
+        // Distinct Live Run Output Animation inside IDE Viewport!
+        cctx.fillStyle = "#10B981";
+        cctx.font = "700 16px ui-monospace, SFMono-Regular, Menlo, monospace";
+        cctx.fillText(snip.runTitle, 28, 86);
 
-      // Blinking coral code cursor
-      if (blinkOn) {
-        const cy = 96 + cursorLine * 46 - 20;
+        // Animated Detection Box + Scanning Pulse + Orbit Rings
+        const cx = 300;
+        const cy = 236;
+        const pulse = Math.sin(runTime * 5) * 10;
+
+        cctx.strokeStyle = "rgba(16, 185, 129, 0.45)";
+        cctx.lineWidth = 2;
+        cctx.strokeRect(110, 114, 380, 232);
+
+        // Rotating wire ring
+        cctx.save();
+        cctx.translate(cx, cy);
+        cctx.rotate(runTime * 2.2);
+        cctx.strokeStyle = "#FF5226";
+        cctx.lineWidth = 3;
+        cctx.beginPath();
+        cctx.arc(0, 0, 56 + pulse * 0.4, 0, Math.PI * 1.45);
+        cctx.stroke();
+
+        cctx.rotate(-runTime * 3.6);
+        cctx.strokeStyle = "#38BDF8";
+        cctx.lineWidth = 2.5;
+        cctx.beginPath();
+        cctx.arc(0, 0, 36, 0, Math.PI * 1.3);
+        cctx.stroke();
+        cctx.restore();
+
+        // Corner Bounding Brackets + Confidence Label
         cctx.fillStyle = "#FF5226";
-        cctx.fillRect(cursorX + 3, cy, 4, 26);
+        cctx.font = "600 14px ui-monospace, SFMono-Regular, Menlo, monospace";
+        cctx.fillText("CONF 0.99 · ACTIVE", 124, 136);
+        cctx.fillStyle = "#6EE7B7";
+        cctx.fillText("60.0 FPS · LATENCY 11ms", 124, 330);
       }
 
-      // Right Terminal Pane Header
+      // Right Terminal Pane
       cctx.fillStyle = "rgba(255,255,255,0.5)";
       cctx.font = "600 15px ui-monospace, SFMono-Regular, Menlo, monospace";
-      cctx.fillText("TERMINAL // LIVE", splitX + 24, 82);
+      cctx.fillText("TERMINAL", splitX + 24, 86);
 
       cctx.font = "500 19px ui-monospace, SFMono-Regular, Menlo, monospace";
       snip.terminal.forEach((entry, idx) => {
-        const threshold = (idx + 1) * 28;
-        if (charBudget >= threshold || idx === 0) {
+        const showLine =
+          idx === 0 ||
+          (idx === 1 && (charBudget > 40 || isRunning)) ||
+          (idx === 2 && (charBudget > 75 || isRunning)) ||
+          (idx === 3 && isRunning);
+        if (showLine) {
           cctx.fillStyle = entry.color;
-          cctx.fillText(entry.text, splitX + 24, 134 + idx * 52);
+          cctx.fillText(entry.text, splitX + 24, 140 + idx * 54);
         }
       });
+
+      // On-Screen Moving Pointer Gliding onto ▶ RUN Button when moving mouse!
+      if (isMovingMouse) {
+        const moveP = Math.min(1, (cycleT - 4.2) / 0.65);
+        const ease = 1 - Math.pow(1 - moveP, 3);
+        const mx = 260 + (runBtnX + 52 - 260) * ease;
+        const my = 240 + (runBtnY + 18 - 240) * ease;
+
+        cctx.fillStyle = "#FFFFFF";
+        cctx.beginPath();
+        cctx.moveTo(mx, my);
+        cctx.lineTo(mx + 16, my + 24);
+        cctx.lineTo(mx + 6, my + 22);
+        cctx.lineTo(mx, my + 30);
+        cctx.closePath();
+        cctx.fill();
+      }
 
       codeTexture.needsUpdate = true;
     };
@@ -301,10 +393,14 @@ export default function HeroStudio3D() {
     let visionHead: THREE.Object3D | undefined;
     let torsoObj: THREE.Object3D | undefined;
     let headObj: THREE.Object3D | undefined;
+    let shoulderR: THREE.Object3D | undefined;
     let forearmL: THREE.Object3D | undefined;
     let forearmR: THREE.Object3D | undefined;
     let handL: THREE.Object3D | undefined;
     let handR: THREE.Object3D | undefined;
+    let mouseObj: THREE.Object3D | undefined;
+    let wheelObj: THREE.Object3D | undefined;
+    let wheelMat: THREE.MeshStandardMaterial | undefined;
 
     let jarvisBaseY = 0;
     let haloBaseRotZ = 0;
@@ -312,10 +408,14 @@ export default function HeroStudio3D() {
     let torsoBaseRotX = 0;
     let headBaseRotX = 0;
     let headBaseRotY = 0;
+    let shoulderRBaseRotY = 0;
+    let shoulderRBaseRotX = 0;
     let forearmLBaseRotX = 0;
     let forearmRBaseRotX = 0;
+    let forearmRBaseRotY = 0;
     let handLBaseRotX = 0;
     let handRBaseRotX = 0;
+    let mouseBaseY = 0;
     let introProgress = prefersReducedMotion ? 1 : 0;
 
     const typingKeys: KeyPulse[] = [];
@@ -356,7 +456,6 @@ export default function HeroStudio3D() {
           }
         });
 
-        // Attach crisp animated coding display onto MonitorScreen
         const monitorScreen = gltf.scene.getObjectByName("MonitorScreen");
         if (monitorScreen) {
           const planeGeo = new THREE.PlaneGeometry(1.26, 0.48);
@@ -367,7 +466,7 @@ export default function HeroStudio3D() {
           const screenPlane = new THREE.Mesh(planeGeo, planeMat);
           screenPlane.position.set(0, 0, 0.013);
           monitorScreen.add(screenPlane);
-          drawCodeScreen(85, 0, true);
+          drawCodeScreen(85, 0, true, 1.5, 0);
         }
 
         haloObj = gltf.scene.getObjectByName("VisionOrbitHalo") || undefined;
@@ -376,10 +475,21 @@ export default function HeroStudio3D() {
         visionHead = gltf.scene.getObjectByName("VisionPodHead") || undefined;
         torsoObj = gltf.scene.getObjectByName("DevTorso") || undefined;
         headObj = gltf.scene.getObjectByName("DevHead") || undefined;
+        shoulderR = gltf.scene.getObjectByName("DevShoulderR") || undefined;
         forearmL = gltf.scene.getObjectByName("DevForearmL") || undefined;
         forearmR = gltf.scene.getObjectByName("DevForearmR") || undefined;
         handL = gltf.scene.getObjectByName("DevHandL") || undefined;
         handR = gltf.scene.getObjectByName("DevHandR") || undefined;
+        mouseObj = gltf.scene.getObjectByName("SculptedMouse") || undefined;
+        wheelObj = gltf.scene.getObjectByName("MouseScrollWheel") || undefined;
+
+        if (wheelObj && (wheelObj as THREE.Mesh).material) {
+          const mesh = wheelObj as THREE.Mesh;
+          if (!Array.isArray(mesh.material)) {
+            mesh.material = mesh.material.clone();
+            wheelMat = mesh.material as THREE.MeshStandardMaterial;
+          }
+        }
 
         if (jarvisObj) jarvisBaseY = jarvisObj.position.y;
         if (haloObj) haloBaseRotZ = haloObj.rotation.z;
@@ -389,10 +499,18 @@ export default function HeroStudio3D() {
           headBaseRotX = headObj.rotation.x;
           headBaseRotY = headObj.rotation.y;
         }
+        if (shoulderR) {
+          shoulderRBaseRotY = shoulderR.rotation.y;
+          shoulderRBaseRotX = shoulderR.rotation.x;
+        }
         if (forearmL) forearmLBaseRotX = forearmL.rotation.x;
-        if (forearmR) forearmRBaseRotX = forearmR.rotation.x;
+        if (forearmR) {
+          forearmRBaseRotX = forearmR.rotation.x;
+          forearmRBaseRotY = forearmR.rotation.y;
+        }
         if (handL) handLBaseRotX = handL.rotation.x;
         if (handR) handRBaseRotX = handR.rotation.x;
+        if (mouseObj) mouseBaseY = mouseObj.position.y;
 
         modelPivot.add(gltf.scene);
         setLoaded(true);
@@ -404,7 +522,7 @@ export default function HeroStudio3D() {
     );
 
     const pointer = { targetX: 0, targetY: 0, curX: 0, curY: 0 };
-    let pulseBoost = 0;
+    let manualRunTrigger = false;
 
     const onPointerMove = (e: PointerEvent) => {
       const rect = container.getBoundingClientRect();
@@ -415,7 +533,7 @@ export default function HeroStudio3D() {
     };
 
     const onClick = () => {
-      if (!prefersReducedMotion) pulseBoost = 1;
+      if (!prefersReducedMotion) manualRunTrigger = true;
     };
 
     window.addEventListener("pointermove", onPointerMove, { passive: true });
@@ -438,7 +556,7 @@ export default function HeroStudio3D() {
     let leftTap = 0;
     let rightTap = 0;
     let keyCycleIdx = 0;
-    let codeChars = 28;
+    let cycleTime = 0;
     let snippetIdx = 0;
     let lastCodePaint = -1;
 
@@ -454,7 +572,11 @@ export default function HeroStudio3D() {
 
       pointer.curX += (pointer.targetX - pointer.curX) * 0.06;
       pointer.curY += (pointer.targetY - pointer.curY) * 0.06;
-      pulseBoost = Math.max(0, pulseBoost - dt * 1.8);
+
+      if (manualRunTrigger) {
+        manualRunTrigger = false;
+        cycleTime = 4.6; // Jump immediately into moving hand to mouse -> click -> Run!
+      }
 
       const yawOffset = pointer.curX * 0.22;
       const pitchOffset = pointer.curY * 0.13;
@@ -472,26 +594,44 @@ export default function HeroStudio3D() {
       modelPivot.position.y = (1 - easeOut) * -0.14;
 
       if (!prefersReducedMotion) {
-        nextKeyTimer -= dt * (1 + pulseBoost * 1.8);
-        if (nextKeyTimer <= 0 && typingKeys.length > 0) {
-          nextKeyTimer = 0.11 + (Math.sin(elapsed * 7.3) + 1) * 0.045;
-          keyCycleIdx = (keyCycleIdx + 17) % typingKeys.length;
-          const chosen = typingKeys[keyCycleIdx];
-          chosen.press = 1.0;
-          if (chosen.hand === "L") leftTap = 1.0;
-          else rightTap = 1.0;
-
-          codeChars += 2;
-          if (codeChars > 155) {
-            codeChars = 18;
-            snippetIdx = (snippetIdx + 1) % CODE_SNIPPETS.length;
-          }
+        cycleTime += dt;
+        if (cycleTime >= CYCLE_DURATION) {
+          cycleTime -= CYCLE_DURATION;
+          snippetIdx = (snippetIdx + 1) % CODE_SNIPPETS.length;
         }
 
-        const paintTick = Math.floor(elapsed * 10);
-        if (paintTick !== lastCodePaint) {
-          lastCodePaint = paintTick;
-          drawCodeScreen(codeChars, snippetIdx, Math.floor(elapsed * 3.2) % 2 === 0);
+        const isTyping = cycleTime < 4.2;
+        const isRunning = cycleTime >= 5.35;
+
+        // Smooth arm reach envelope to SculptedMouse (4.2..8.4)
+        let mouseReach = 0;
+        if (cycleTime >= 4.2 && cycleTime < 4.75) {
+          const p = (cycleTime - 4.2) / 0.55;
+          mouseReach = p * p * (3 - 2 * p);
+        } else if (cycleTime >= 4.75 && cycleTime < 7.8) {
+          mouseReach = 1;
+        } else if (cycleTime >= 7.8) {
+          const p = (cycleTime - 7.8) / 0.6;
+          mouseReach = 1 - p * p * (3 - 2 * p);
+        }
+
+        // Physical Mouse Click impulse right at cycleTime 4.88..5.28
+        let mouseClickDip = 0;
+        if (cycleTime >= 4.88 && cycleTime <= 5.28) {
+          mouseClickDip = Math.sin(((cycleTime - 4.88) / 0.4) * Math.PI);
+        }
+
+        // Keystrokes during typing phase
+        if (isTyping) {
+          nextKeyTimer -= dt;
+          if (nextKeyTimer <= 0 && typingKeys.length > 0) {
+            nextKeyTimer = 0.11 + (Math.sin(elapsed * 7.3) + 1) * 0.04;
+            keyCycleIdx = (keyCycleIdx + 17) % typingKeys.length;
+            const chosen = typingKeys[keyCycleIdx];
+            chosen.press = 1.0;
+            if (chosen.hand === "L") leftTap = 1.0;
+            else rightTap = 1.0;
+          }
         }
 
         leftTap = Math.max(0, leftTap - dt * 7.0);
@@ -512,47 +652,101 @@ export default function HeroStudio3D() {
           }
         }
 
+        // Mouse Click Ripple Ring + ScrollWheel Flash + Mouse Dip
+        if (mouseObj) {
+          mouseObj.position.y = mouseBaseY - mouseClickDip * 0.012;
+        }
+        if (wheelMat) {
+          wheelMat.emissive.setHex(0xff5226);
+          wheelMat.emissiveIntensity = mouseClickDip * 2.4;
+        }
+        if (cycleTime >= 4.95 && cycleTime <= 5.75) {
+          const rp = (cycleTime - 4.95) / 0.8;
+          mouseClickRing.scale.setScalar(1 + rp * 2.4);
+          clickRingMat.opacity = (1 - rp) * 0.85;
+        } else {
+          clickRingMat.opacity = 0;
+        }
+
+        // Developer Character Animation
+        const runStrength = isRunning
+          ? Math.sin(Math.min(1, (cycleTime - 5.35) / 0.4) * (Math.PI / 2))
+          : 0;
+
         if (torsoObj) {
           torsoObj.rotation.x =
-            torsoBaseRotX +
-            Math.sin(elapsed * 1.9) * 0.024 +
-            pulseBoost * 0.05;
+            torsoBaseRotX -
+            runStrength * 0.07 +
+            Math.sin(elapsed * 1.9) * 0.022;
         }
         if (headObj) {
           headObj.rotation.y =
             headBaseRotY -
-            pointer.curX * 0.14 +
+            pointer.curX * 0.14 -
+            mouseReach * 0.08 +
             Math.sin(elapsed * 1.2) * 0.03;
           headObj.rotation.x =
             headBaseRotX +
             pointer.curY * 0.08 +
-            Math.sin(elapsed * 3.1) * 0.02 +
-            pulseBoost * 0.08;
+            (isRunning ? Math.sin(elapsed * 4.5) * 0.045 : Math.sin(elapsed * 3.1) * 0.02);
         }
         if (forearmL && handL) {
           forearmL.rotation.x =
-            forearmLBaseRotX - leftTap * 0.14 + Math.sin(elapsed * 6.5) * 0.02;
+            forearmLBaseRotX - leftTap * 0.14 + (isTyping ? Math.sin(elapsed * 6.5) * 0.02 : 0.05);
           handL.rotation.x = handLBaseRotX - leftTap * 0.2;
         }
-        if (forearmR && handR) {
+        if (shoulderR && forearmR && handR) {
+          // Right shoulder swings outward cleanly onto SculptedMouse!
+          shoulderR.rotation.y = shoulderRBaseRotY - mouseReach * 0.44;
+          shoulderR.rotation.x = shoulderRBaseRotX - mouseReach * 0.06;
+          forearmR.rotation.y = forearmRBaseRotY - mouseReach * 0.14;
           forearmR.rotation.x =
-            forearmRBaseRotX - rightTap * 0.14 + Math.cos(elapsed * 6.5) * 0.02;
-          handR.rotation.x = handRBaseRotX - rightTap * 0.2;
+            forearmRBaseRotX -
+            (isTyping ? rightTap * 0.14 : 0) -
+            mouseClickDip * 0.16;
+          handR.rotation.x =
+            handRBaseRotX -
+            (isTyping ? rightTap * 0.2 : 0) -
+            mouseClickDip * 0.24;
         }
 
+        // Desk Hardware Celebration During RUN Mode
+        const spinSpeed = isRunning ? 3.8 : 0.9;
         if (haloObj) {
-          haloObj.rotation.y = elapsed * (0.9 + pulseBoost * 3.2);
-          haloObj.rotation.z = haloBaseRotZ + Math.sin(elapsed * 1.4) * 0.08;
+          haloObj.rotation.y += dt * spinSpeed;
+          haloObj.rotation.z =
+            haloBaseRotZ + Math.sin(elapsed * (isRunning ? 4.2 : 1.4)) * (isRunning ? 0.16 : 0.08);
         }
         if (visionHead) {
-          visionHead.rotation.y = visionHeadBaseRotY - pointer.curX * 0.16;
+          visionHead.rotation.y =
+            visionHeadBaseRotY -
+            pointer.curX * 0.16 +
+            (isRunning ? Math.sin(elapsed * 3.6) * 0.32 : 0);
         }
         if (dialObj) {
-          dialObj.rotation.y = Math.sin(elapsed * 0.9) * 0.45 + pulseBoost * 1.4;
+          dialObj.rotation.y =
+            Math.sin(elapsed * (isRunning ? 3.2 : 0.9)) * (isRunning ? 1.15 : 0.45);
         }
         if (jarvisObj) {
+          const hop = isRunning ? Math.abs(Math.sin(elapsed * 6.2)) * 0.055 : 0;
           jarvisObj.position.y =
-            jarvisBaseY + Math.sin(elapsed * 2.3) * 0.009 + pulseBoost * 0.03;
+            jarvisBaseY + Math.sin(elapsed * 2.3) * 0.008 + hop;
+        }
+
+        // Repaint 3D Monitor Code / Run HUD cleanly at ~12fps
+        const paintTick = Math.floor(elapsed * 12);
+        if (paintTick !== lastCodePaint) {
+          lastCodePaint = paintTick;
+          const charBudget = isTyping
+            ? Math.floor((cycleTime / 4.2) * 145)
+            : 145;
+          drawCodeScreen(
+            charBudget,
+            snippetIdx,
+            Math.floor(elapsed * 3.2) % 2 === 0,
+            cycleTime,
+            Math.max(0, cycleTime - 5.35)
+          );
         }
       }
 
@@ -569,6 +763,8 @@ export default function HeroStudio3D() {
       container.removeEventListener("click", onClick);
 
       codeTexture.dispose();
+      clickRingGeo.dispose();
+      clickRingMat.dispose();
       scene.traverse((obj) => {
         const mesh = obj as THREE.Mesh;
         if (mesh.geometry) mesh.geometry.dispose();
@@ -589,10 +785,10 @@ export default function HeroStudio3D() {
   return (
     <div
       ref={containerRef}
-      data-cursor="STUDIO 3D"
+      data-cursor="RUN_3D"
       role="region"
-      aria-label="Interactive 3D Blender workstation with developer typing live code"
-      className={`relative w-full h-[265px] sm:h-[360px] lg:h-[440px] select-none transition-opacity duration-700 ${
+      aria-label="Interactive 3D workstation where developer writes code, clicks mouse, and runs output"
+      className={`relative w-full h-[270px] sm:h-[360px] lg:h-[440px] select-none transition-opacity duration-700 ${
         loaded ? "opacity-100" : "opacity-0"
       }`}
     />

@@ -2,7 +2,6 @@
 
 import { useEffect, useState } from "react";
 import { motion, AnimatePresence, useMotionValue, useSpring } from "framer-motion";
-import { ArrowUpRight } from "lucide-react";
 
 export default function CustomCursor() {
   const [enabled, setEnabled] = useState(false);
@@ -14,11 +13,10 @@ export default function CustomCursor() {
   const rawX = useMotionValue(-100);
   const rawY = useMotionValue(-100);
 
-  // Layered liquid trail springs
-  const orbX = useSpring(rawX, { stiffness: 260, damping: 24, mass: 0.45 });
-  const orbY = useSpring(rawY, { stiffness: 260, damping: 24, mass: 0.45 });
-  const echoX = useSpring(rawX, { stiffness: 150, damping: 22, mass: 0.65 });
-  const echoY = useSpring(rawY, { stiffness: 150, damping: 22, mass: 0.65 });
+  const smoothX = useSpring(rawX, { stiffness: 360, damping: 28, mass: 0.35 });
+  const smoothY = useSpring(rawY, { stiffness: 360, damping: 28, mass: 0.35 });
+  const trailX = useSpring(rawX, { stiffness: 170, damping: 22, mass: 0.55 });
+  const trailY = useSpring(rawY, { stiffness: 170, damping: 22, mass: 0.55 });
 
   useEffect(() => {
     const isFine = window.matchMedia("(pointer: fine)").matches;
@@ -36,7 +34,7 @@ export default function CustomCursor() {
       const target = e.target as HTMLElement | null;
       const cursorNode = target?.closest<HTMLElement>("[data-cursor]");
       if (cursorNode) {
-        setCursorLabel(cursorNode.dataset.cursor || "VIEW");
+        setCursorLabel(cursorNode.dataset.cursor || "RUN");
       } else if (target?.closest("a, button, [role='button'], input, select, textarea")) {
         setCursorLabel("");
       } else {
@@ -75,67 +73,64 @@ export default function CustomCursor() {
 
   return (
     <div aria-hidden="true" className="pointer-events-none fixed inset-0 z-[9998] hidden lg:block">
-      {/* Trailing Ghost Halo */}
-      <motion.div
-        style={{ x: echoX, y: echoY }}
-        animate={{
-          scale: hasLabel ? 0 : isInteractive ? 1.55 : isPressed ? 0.8 : 1,
-          opacity: hasLabel ? 0 : isInteractive ? 0.35 : 0.22,
-        }}
-        transition={{ type: "spring", stiffness: 200, damping: 22 }}
-        className="fixed top-0 left-0 -translate-x-1/2 -translate-y-1/2 w-10 h-10 rounded-full bg-accent/30 blur-[6px]"
-      />
+      {/* Subtle Trailing Terminal Echo Brackets */}
+      {!hasLabel && (
+        <motion.div
+          style={{ x: trailX, y: trailY }}
+          animate={{
+            scale: isInteractive ? 1.25 : isPressed ? 0.82 : 1,
+            opacity: isInteractive ? 0.75 : 0.38,
+          }}
+          transition={{ type: "spring", stiffness: 220, damping: 24 }}
+          className="fixed top-0 left-0 -translate-x-1/2 -translate-y-1/2 font-mono text-xs text-accent select-none"
+        >
+          {isInteractive ? "{ }" : "< >"}
+        </motion.div>
+      )}
 
-      {/* Inverted Difference Lens Ring / Pill */}
+      {/* Primary Coding Pointer / Interactive IDE Badge */}
       <motion.div
-        style={{ x: orbX, y: orbY }}
+        style={{ x: smoothX, y: smoothY }}
         animate={{
-          width: hasLabel ? 96 : isInteractive ? 46 : 28,
-          height: hasLabel ? 34 : isInteractive ? 46 : 28,
-          scale: isPressed ? 0.82 : 1,
+          scale: isPressed ? 0.88 : 1,
         }}
-        transition={{ type: "spring", stiffness: 320, damping: 24 }}
-        className={`fixed top-0 left-0 -translate-x-1/2 -translate-y-1/2 rounded-full flex items-center justify-center transition-colors duration-150 ${
-          hasLabel
-            ? "bg-accent text-white shadow-xl shadow-accent/35"
-            : isInteractive
-            ? "bg-white/95 mix-blend-difference"
-            : "border-[1.5px] border-white/80 mix-blend-difference"
-        }`}
+        transition={{ type: "spring", stiffness: 420, damping: 26 }}
+        className="fixed top-0 left-0"
       >
-        {hasLabel && (
-          <span className="text-[10px] font-mono font-bold tracking-wider uppercase inline-flex items-center gap-1">
-            <span>{cursorLabel}</span>
-            <ArrowUpRight className="w-3 h-3" />
-          </span>
+        {hasLabel ? (
+          <div className="-translate-x-2 -translate-y-2 inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md border border-accent/80 bg-[#0B0E14]/95 text-[#F4F1EA] font-mono text-[11px] font-semibold tracking-wide shadow-lg shadow-black/40 whitespace-nowrap">
+            <span className="text-accent">$</span>
+            <span>{cursorLabel?.toLowerCase()}()</span>
+            <span className="inline-block w-1.5 h-3.5 bg-accent animate-pulse" />
+          </div>
+        ) : isInteractive ? (
+          <div className="-translate-x-1.5 -translate-y-1.5 inline-flex items-center gap-1 px-2 py-0.5 rounded border border-accent/70 bg-[#0B0E14]/90 text-accent font-mono text-[10px] font-bold shadow-md">
+            <span>&gt;_</span>
+          </div>
+        ) : (
+          <div className="-translate-x-1/2 -translate-y-1/2 flex items-center gap-0.5 font-mono text-[13px] font-bold select-none">
+            <span className="text-accent">&lt;</span>
+            <span className="w-1.5 h-1.5 rounded-full bg-white mix-blend-difference" />
+            <span className="text-accent">/&gt;</span>
+          </div>
         )}
       </motion.div>
 
-      {/* Instant Center Focal Dot */}
-      {!hasLabel && (
-        <motion.div
-          style={{ x: rawX, y: rawY }}
-          animate={{
-            scale: isPressed ? 0.6 : isInteractive ? 0 : 1,
-          }}
-          transition={{ duration: 0.12 }}
-          className="fixed top-0 left-0 -translate-x-1/2 -translate-y-1/2 w-2 h-2 rounded-full bg-white mix-blend-difference"
-        />
-      )}
-
-      {/* Click Ripple */}
+      {/* Click Code-Burst Ripple */}
       <AnimatePresence>
         {burst && (
           <motion.div
             key={burst.id}
-            initial={{ opacity: 0.75, scale: 0.25 }}
-            animate={{ opacity: 0, scale: 2.3 }}
+            initial={{ opacity: 0.9, scale: 0.6 }}
+            animate={{ opacity: 0, scale: 1.85 }}
             exit={{ opacity: 0 }}
-            transition={{ duration: 0.45, ease: "easeOut" }}
+            transition={{ duration: 0.4, ease: "easeOut" }}
             style={{ left: burst.x, top: burst.y }}
             onAnimationComplete={() => setBurst(null)}
-            className="fixed -translate-x-1/2 -translate-y-1/2 w-9 h-9 rounded-full border border-accent"
-          />
+            className="fixed -translate-x-1/2 -translate-y-1/2 font-mono text-xs font-bold text-accent"
+          >
+            &#123;&#125;
+          </motion.div>
         )}
       </AnimatePresence>
     </div>

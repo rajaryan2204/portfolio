@@ -66,10 +66,10 @@ export default function About() {
               {profile.aboutText.map((paragraph, index) => (
                 <motion.p
                   key={index}
-                  initial={{ opacity: 0, y: 14 }}
+                  initial={{ opacity: 0, y: 12 }}
                   whileInView={{ opacity: 1, y: 0 }}
-                  viewport={{ once: true, amount: 0.2 }}
-                  transition={{ duration: 0.55, delay: index * 0.08 }}
+                  viewport={{ once: true, amount: "some" }}
+                  transition={{ duration: 0.45, delay: index * 0.06 }}
                   className="text-sm sm:text-base text-foreground-muted leading-relaxed"
                 >
                   {paragraph}
