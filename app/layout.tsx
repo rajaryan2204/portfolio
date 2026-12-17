@@ -37,7 +37,7 @@ const mono = JetBrains_Mono({
   display: "swap",
 });
 
-const SITE_URL = "https://rajaryan2204.vercel.app";
+const SITE_URL = "https://rajaryandev.vercel.app";
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),

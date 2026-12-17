@@ -138,7 +138,7 @@ const CURATED_REPOSITORIES: GitHubRepository[] = [
     formattedDate: "Updated recently",
     fork: false,
     archived: false,
-    homepage: "https://rajaryan2204.vercel.app",
+    homepage: "https://rajaryandev.vercel.app",
   },
   {
     id: 109,

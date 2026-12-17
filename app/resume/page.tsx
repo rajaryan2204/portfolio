@@ -74,9 +74,9 @@ export default function ResumePage() {
               <span>linkedin.com/in/raj-aryan2204</span>
             </a>
             <span>·</span>
-            <a href="https://rajaryan2204.vercel.app" target="_blank" rel="noopener noreferrer" className="hover:text-[#E64820] flex items-center gap-1 underline">
+            <a href="https://rajaryandev.vercel.app" target="_blank" rel="noopener noreferrer" className="hover:text-[#E64820] flex items-center gap-1 underline">
               <Globe className="w-3 h-3" />
-              <span>rajaryan2204.vercel.app</span>
+              <span>rajaryandev.vercel.app</span>
             </a>
           </div>
         </header>

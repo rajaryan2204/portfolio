@@ -50,7 +50,7 @@ export default async function Image() {
                 backgroundColor: "#10b981",
               }}
             />
-            <span>rajaryan2204.vercel.app</span>
+            <span>rajaryandev.vercel.app</span>
           </div>
 
           <div
