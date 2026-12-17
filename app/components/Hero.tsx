@@ -5,6 +5,7 @@ import { ArrowDown, ArrowUpRight, Copy, Check } from "lucide-react";
 import { motion, useMotionTemplate, useMotionValue } from "framer-motion";
 import { profile } from "@/data/profile";
 import HeroStudio3D from "./HeroStudio3D";
+import HeroCodeBackdrop from "./HeroCodeBackdrop";
 import { Magnetic, RevealLine } from "./MotionPrimitives";
 
 export default function Hero() {
@@ -51,12 +52,25 @@ export default function Hero() {
         }}
       />
 
+      {/* Seamless Studio Atmosphere (no harsh ball circles) */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0 z-0"
+        style={{
+          background:
+            "linear-gradient(125deg, rgb(var(--accent-rgb) / 0.055) 0%, transparent 55%, rgb(var(--foreground-rgb) / 0.025) 100%)",
+        }}
+      />
+
       {/* Pointer-Following Subtle Radial Spotlight */}
       <motion.div
         aria-hidden="true"
         style={{ background: spotlight }}
         className="pointer-events-none absolute inset-0 z-0"
       />
+
+      {/* Live-Typing Coding Backdrop (above soft blobs, below hero text & 3D scene) */}
+      <HeroCodeBackdrop />
 
       <div className="relative z-10 max-w-6xl w-full mx-auto">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 lg:gap-6 items-center">
@@ -75,10 +89,41 @@ export default function Hero() {
               <span className="text-foreground font-medium">Raj Aryan</span>
             </motion.div>
 
-            <h1 className="font-sans font-bold tracking-[-0.04em] text-foreground leading-[1.02] text-[clamp(2.6rem,5.4vw,4.5rem)]">
+            <h1 className="font-display font-bold tracking-[-0.04em] text-foreground leading-[1.02] text-[clamp(2.35rem,5.2vw,4.5rem)]">
               <RevealLine immediate delay={0.05}>
-                <span>Developer</span>
-                <span className="text-accent">.</span>
+                <span className="inline-flex items-center gap-2 sm:gap-2.5 whitespace-nowrap">
+                  <span>Developer</span>
+                  <span className="inline-flex items-center text-accent translate-y-[0.03em]">
+                    <svg
+                      aria-hidden="true"
+                      viewBox="0 0 56 38"
+                      fill="none"
+                      className="w-[0.88em] h-[0.6em] overflow-visible"
+                    >
+                      <path
+                        d="M15 9L5 19L15 29"
+                        stroke="currentColor"
+                        strokeWidth="5.2"
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                      />
+                      <path
+                        d="M32.5 5L23.5 33"
+                        stroke="currentColor"
+                        strokeWidth="5.2"
+                        strokeLinecap="round"
+                      />
+                      <path
+                        d="M41 9L51 19L41 29"
+                        stroke="currentColor"
+                        strokeWidth="5.2"
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                      />
+                    </svg>
+                    <span className="sr-only">&lt;/&gt;</span>
+                  </span>
+                </span>
               </RevealLine>
             </h1>
 

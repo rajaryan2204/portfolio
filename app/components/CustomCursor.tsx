@@ -73,63 +73,81 @@ export default function CustomCursor() {
 
   return (
     <div aria-hidden="true" className="pointer-events-none fixed inset-0 z-[9998] hidden lg:block">
-      {/* Subtle Trailing Terminal Echo Brackets */}
+      {/* Trailing Rotating Code-Bracket Targeting Reticle */}
       {!hasLabel && (
         <motion.div
           style={{ x: trailX, y: trailY }}
           animate={{
-            scale: isInteractive ? 1.25 : isPressed ? 0.82 : 1,
-            opacity: isInteractive ? 0.75 : 0.38,
+            scale: isInteractive ? 1.35 : isPressed ? 0.78 : 1,
+            rotate: isInteractive ? 45 : 0,
+            opacity: isInteractive ? 0.9 : 0.55,
           }}
-          transition={{ type: "spring", stiffness: 220, damping: 24 }}
-          className="fixed top-0 left-0 -translate-x-1/2 -translate-y-1/2 font-mono text-xs text-accent select-none"
+          transition={{ type: "spring", stiffness: 240, damping: 22 }}
+          className="fixed top-0 left-0 -translate-x-1/2 -translate-y-1/2 w-8 h-8 flex items-center justify-center"
         >
-          {isInteractive ? "{ }" : "< >"}
+          <span className="absolute inset-0 rounded-lg border border-dashed border-accent/60" />
+          <span className="absolute -top-1 -left-1 w-2 h-2 border-t-2 border-l-2 border-accent" />
+          <span className="absolute -bottom-1 -right-1 w-2 h-2 border-b-2 border-r-2 border-foreground/80" />
         </motion.div>
       )}
 
-      {/* Primary Coding Pointer / Interactive IDE Badge */}
+      {/* Primary Precision Vector Pointer / Terminal Execution Badge */}
       <motion.div
         style={{ x: smoothX, y: smoothY }}
         animate={{
-          scale: isPressed ? 0.88 : 1,
+          scale: isPressed ? 0.86 : 1,
         }}
         transition={{ type: "spring", stiffness: 420, damping: 26 }}
         className="fixed top-0 left-0"
       >
         {hasLabel ? (
-          <div className="-translate-x-2 -translate-y-2 inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md border border-accent/80 bg-[#0B0E14]/95 text-[#F4F1EA] font-mono text-[11px] font-semibold tracking-wide shadow-lg shadow-black/40 whitespace-nowrap">
-            <span className="text-accent">$</span>
-            <span>{cursorLabel?.toLowerCase()}()</span>
-            <span className="inline-block w-1.5 h-3.5 bg-accent animate-pulse" />
-          </div>
-        ) : isInteractive ? (
-          <div className="-translate-x-1.5 -translate-y-1.5 inline-flex items-center gap-1 px-2 py-0.5 rounded border border-accent/70 bg-[#0B0E14]/90 text-accent font-mono text-[10px] font-bold shadow-md">
-            <span>&gt;_</span>
+          <div className="-translate-x-2 -translate-y-2 inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md border border-accent/75 bg-[#07080A]/95 text-[#F4F1EA] font-mono text-[11px] font-semibold tracking-wide shadow-lg shadow-black/40 whitespace-nowrap">
+            <span className="w-1.5 h-1.5 rounded-full bg-accent animate-pulse" />
+            <span className="text-foreground-muted">exec</span>
+            <span className="text-foreground-subtle">.</span>
+            <span className="text-foreground">{cursorLabel?.toLowerCase()}</span>
+            <span className="text-accent">()</span>
           </div>
         ) : (
-          <div className="-translate-x-1/2 -translate-y-1/2 flex items-center gap-0.5 font-mono text-[13px] font-bold select-none">
-            <span className="text-accent">&lt;</span>
-            <span className="w-1.5 h-1.5 rounded-full bg-white mix-blend-difference" />
-            <span className="text-accent">/&gt;</span>
+          <div className="-translate-x-0.5 -translate-y-0.5 relative flex items-center">
+            <svg
+              width="20"
+              height="22"
+              viewBox="0 0 20 22"
+              fill="none"
+              className="drop-shadow-[0_2px_8px_rgba(255,82,38,0.45)]"
+            >
+              <path
+                d="M2.2 1.8L17.5 10.6L10.3 12.6L7.2 19.6L2.2 1.8Z"
+                fill={isInteractive ? "#FF5226" : "#F4F1EA"}
+                stroke="#FF5226"
+                strokeWidth="1.5"
+                strokeLinejoin="round"
+              />
+            </svg>
+            {isInteractive && (
+              <span className="ml-0.5 px-1.5 py-0.5 rounded bg-[#07080A]/90 border border-accent/65 font-mono text-[9px] font-bold text-accent leading-none">
+                run
+              </span>
+            )}
           </div>
         )}
       </motion.div>
 
-      {/* Click Code-Burst Ripple */}
+      {/* Click Code-Pulse Shockwave */}
       <AnimatePresence>
         {burst && (
           <motion.div
             key={burst.id}
-            initial={{ opacity: 0.9, scale: 0.6 }}
-            animate={{ opacity: 0, scale: 1.85 }}
+            initial={{ opacity: 0.95, scale: 0.5 }}
+            animate={{ opacity: 0, scale: 2.1 }}
             exit={{ opacity: 0 }}
-            transition={{ duration: 0.4, ease: "easeOut" }}
+            transition={{ duration: 0.42, ease: "easeOut" }}
             style={{ left: burst.x, top: burst.y }}
             onAnimationComplete={() => setBurst(null)}
-            className="fixed -translate-x-1/2 -translate-y-1/2 font-mono text-xs font-bold text-accent"
+            className="fixed -translate-x-1/2 -translate-y-1/2 w-7 h-7 rounded-full border-2 border-accent flex items-center justify-center font-mono text-[10px] font-bold text-accent"
           >
-            &#123;&#125;
+            ++
           </motion.div>
         )}
       </AnimatePresence>

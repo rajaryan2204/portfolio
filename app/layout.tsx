@@ -1,8 +1,8 @@
 import type { Metadata, Viewport } from "next";
 import {
-  Plus_Jakarta_Sans,
-  Syne,
-  Instrument_Serif,
+  Outfit,
+  Space_Grotesk,
+  Fraunces,
   JetBrains_Mono,
 } from "next/font/google";
 import "./globals.css";
@@ -10,22 +10,22 @@ import { profile } from "@/data/profile";
 import { StudioProvider } from "./components/StudioContext";
 import CustomCursor from "./components/CustomCursor";
 
-const sans = Plus_Jakarta_Sans({
+const sans = Outfit({
   subsets: ["latin"],
   variable: "--font-sans",
   display: "swap",
 });
 
-const display = Syne({
+const display = Space_Grotesk({
   subsets: ["latin"],
-  weight: ["500", "600", "700", "800"],
+  weight: ["500", "600", "700"],
   variable: "--font-display",
   display: "swap",
 });
 
-const serif = Instrument_Serif({
+const serif = Fraunces({
   subsets: ["latin"],
-  weight: "400",
+  weight: ["400", "500"],
   style: ["normal", "italic"],
   variable: "--font-serif",
   display: "swap",
@@ -85,10 +85,7 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: [
-    { media: "(prefers-color-scheme: dark)", color: "#07080A" },
-    { media: "(prefers-color-scheme: light)", color: "#F4F1EA" },
-  ],
+  themeColor: "#08090F",
   width: "device-width",
   initialScale: 1,
 };
@@ -107,7 +104,7 @@ export default function RootLayout({
       <head>
         <script
           dangerouslySetInnerHTML={{
-            __html: `try{var t=localStorage.getItem('raj-signal-theme');if(t==='light'){document.documentElement.classList.remove('dark');}else{document.documentElement.classList.add('dark');}}catch(e){}`,
+            __html: `try{localStorage.removeItem('raj-signal-theme');document.documentElement.classList.add('dark');}catch(e){}`,
           }}
         />
       </head>

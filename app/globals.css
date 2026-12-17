@@ -2,67 +2,34 @@
 @tailwind components;
 @tailwind utilities;
 
-:root {
-  --background: #F4F1EA;
-  --background-rgb: 244 241 234;
-  --surface: #FAF8F3;
-  --surface-rgb: 250 248 243;
-  --surface-card: #FFFFFF;
-  --surface-card-rgb: 255 255 255;
-  --surface-subtle: #EAE5DA;
-  --surface-subtle-rgb: 234 229 218;
-  --surface-alt: #EFECE3;
-  --surface-alt-rgb: 239 236 227;
-  --border: #D8D3C6;
-  --border-rgb: 216 211 198;
-  --foreground: #121210;
-  --foreground-rgb: 18 18 16;
-  --foreground-muted: #56534C;
-  --foreground-muted-rgb: 86 83 76;
-  --foreground-subtle: #7B766C;
-  --foreground-subtle-rgb: 123 118 108;
-  --accent: #E64820;
-  --accent-rgb: 230 72 32;
-  --accent-hover: #C83713;
-  --accent-hover-rgb: 200 55 19;
-  --accent-muted: rgba(230, 72, 32, 0.11);
-  --accent-glow: rgba(230, 72, 32, 0.22);
-  --accent-pine: #0F9D68;
-  --accent-pine-rgb: 15 157 104;
-  --accent-cyan: #0284C7;
-  --accent-cyan-rgb: 2 132 199;
-  color-scheme: light;
-}
-
+:root,
 html.dark {
   --background: #07080A;
   --background-rgb: 7 8 10;
-  --surface: #0E1014;
-  --surface-rgb: 14 16 20;
-  --surface-card: #13161C;
-  --surface-card-rgb: 19 22 28;
-  --surface-subtle: #1A1E26;
-  --surface-subtle-rgb: 26 30 38;
-  --surface-alt: #101217;
-  --surface-alt-rgb: 16 18 23;
-  --border: #222630;
-  --border-rgb: 34 38 48;
-  --foreground: #F4F3EF;
-  --foreground-rgb: 244 243 239;
-  --foreground-muted: #A1A6B3;
-  --foreground-muted-rgb: 161 166 179;
-  --foreground-subtle: #6E7482;
-  --foreground-subtle-rgb: 110 116 130;
+  --surface: #111317;
+  --surface-rgb: 17 19 23;
+  --surface-card: #14171D;
+  --surface-card-rgb: 20 23 29;
+  --surface-subtle: #1A1D24;
+  --surface-subtle-rgb: 26 29 36;
+  --surface-alt: #0E1014;
+  --surface-alt-rgb: 14 16 20;
+  --border: #23262E;
+  --border-rgb: 35 38 46;
+  --foreground: #F4F1EA;
+  --foreground-rgb: 244 241 234;
+  --foreground-muted: #A4A6AF;
+  --foreground-muted-rgb: 164 166 175;
+  --foreground-subtle: #6E717C;
+  --foreground-subtle-rgb: 110 113 124;
   --accent: #FF5226;
   --accent-rgb: 255 82 38;
-  --accent-hover: #FF6E47;
-  --accent-hover-rgb: 255 110 71;
+  --accent-hover: #FF6B42;
+  --accent-hover-rgb: 255 107 66;
   --accent-muted: rgba(255, 82, 38, 0.14);
   --accent-glow: rgba(255, 82, 38, 0.25);
   --accent-pine: #10B981;
   --accent-pine-rgb: 16 185 129;
-  --accent-cyan: #38BDF8;
-  --accent-cyan-rgb: 56 189 248;
   color-scheme: dark;
 }
 

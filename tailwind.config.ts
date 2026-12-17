@@ -26,7 +26,6 @@ const config: Config = {
           muted: "var(--accent-muted)",
           glow: "var(--accent-glow)",
           pine: "rgb(var(--accent-pine-rgb) / <alpha-value>)",
-          cyan: "rgb(var(--accent-cyan-rgb) / <alpha-value>)",
         },
       },
       fontFamily: {

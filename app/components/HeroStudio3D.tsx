@@ -401,6 +401,7 @@ export default function HeroStudio3D() {
     let mouseObj: THREE.Object3D | undefined;
     let wheelObj: THREE.Object3D | undefined;
     let wheelMat: THREE.MeshStandardMaterial | undefined;
+    let jarvisMat: THREE.MeshStandardMaterial | undefined;
 
     let jarvisBaseY = 0;
     let haloBaseRotZ = 0;
@@ -488,6 +489,13 @@ export default function HeroStudio3D() {
           if (!Array.isArray(mesh.material)) {
             mesh.material = mesh.material.clone();
             wheelMat = mesh.material as THREE.MeshStandardMaterial;
+          }
+        }
+        if (jarvisObj && (jarvisObj as THREE.Mesh).material) {
+          const mesh = jarvisObj as THREE.Mesh;
+          if (!Array.isArray(mesh.material)) {
+            mesh.material = mesh.material.clone();
+            jarvisMat = mesh.material as THREE.MeshStandardMaterial;
           }
         }
 
@@ -731,6 +739,10 @@ export default function HeroStudio3D() {
           const hop = isRunning ? Math.abs(Math.sin(elapsed * 6.2)) * 0.055 : 0;
           jarvisObj.position.y =
             jarvisBaseY + Math.sin(elapsed * 2.3) * 0.008 + hop;
+          if (jarvisMat) {
+            jarvisMat.emissive.setHex(0xff5226);
+            jarvisMat.emissiveIntensity = isRunning ? 1.45 : 0.65;
+          }
         }
 
         // Repaint 3D Monitor Code / Run HUD cleanly at ~12fps

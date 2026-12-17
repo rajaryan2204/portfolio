@@ -7,16 +7,65 @@ import { RoomEnvironment } from "three/examples/jsm/environments/RoomEnvironment
 import { AnimatePresence, motion } from "framer-motion";
 import { FastForward } from "lucide-react";
 
-const TYPED_WORD = "raj aryan";
+interface IntroToken {
+  text: string;
+  color: string;
+}
 
-// Maps characters to exact procedural keycap names and which hand strikes them
+const INTRO_CODE_LINES: IntroToken[][] = [
+  [
+    { text: "const ", color: "#FF5226" },
+    { text: "studio", color: "#F4F1EA" },
+    { text: " = ", color: "#A6ACBE" },
+    { text: "buildPortfolio", color: "#FF5226" },
+    { text: "(", color: "#F4F1EA" },
+    { text: '"Raj"', color: "#10B981" },
+    { text: ");", color: "#F4F1EA" },
+  ],
+  [
+    { text: "await ", color: "#FF5226" },
+    { text: "studio.", color: "#F4F1EA" },
+    { text: "compile", color: "#F4F1EA" },
+    { text: "({ ai: ", color: "#A6ACBE" },
+    { text: "true", color: "#FF5226" },
+    { text: ", fps: ", color: "#A6ACBE" },
+    { text: "60", color: "#FF5226" },
+    { text: " });", color: "#F4F1EA" },
+  ],
+  [
+    { text: "studio.", color: "#F4F1EA" },
+    { text: "launch", color: "#10B981" },
+    { text: "();", color: "#F4F1EA" },
+  ],
+];
+
+const INTRO_FULL_TEXT = INTRO_CODE_LINES.map((line) =>
+  line.map((t) => t.text).join("")
+).join("");
+
+// Maps characters to procedural keycap names and which hand strikes them
 const CHAR_TO_KEY: Record<string, { key: string; hand: "L" | "R" }> = {
+  c: { key: "Key_3_3", hand: "L" },
+  o: { key: "Key_1_8", hand: "R" },
+  n: { key: "Key_3_6", hand: "R" },
+  s: { key: "Key_2_2", hand: "L" },
+  t: { key: "Key_1_5", hand: "L" },
+  u: { key: "Key_1_7", hand: "R" },
+  d: { key: "Key_2_3", hand: "L" },
+  i: { key: "Key_1_8", hand: "R" },
+  b: { key: "Key_3_5", hand: "L" },
+  l: { key: "Key_2_8", hand: "R" },
+  p: { key: "Key_1_9", hand: "R" },
   r: { key: "Key_1_4", hand: "L" },
   a: { key: "Key_2_1", hand: "L" },
   j: { key: "Key_2_7", hand: "R" },
+  e: { key: "Key_1_3", hand: "L" },
+  w: { key: "Key_1_2", hand: "L" },
+  m: { key: "Key_3_7", hand: "R" },
+  f: { key: "Key_2_4", hand: "L" },
+  g: { key: "Key_2_5", hand: "L" },
+  h: { key: "Key_2_6", hand: "R" },
   " ": { key: "Key_4_3", hand: "R" },
-  y: { key: "Key_1_6", hand: "R" },
-  n: { key: "Key_3_6", hand: "R" },
 };
 
 interface KeyAnim {
@@ -121,7 +170,7 @@ export default function CinematicIntro3D() {
     fillLight.position.set(-2.2, 1.4, 2.2);
     scene.add(fillLight);
 
-    // Dynamic OLED Monitor CanvasTexture showing live typing "raj aryan"
+    // Dynamic OLED Monitor CanvasTexture: types code -> pointer moves & clicks ▶ RUN -> launches portfolio
     const screenCanvas = document.createElement("canvas");
     screenCanvas.width = 1024;
     screenCanvas.height = 400;
@@ -132,7 +181,8 @@ export default function CinematicIntro3D() {
     const drawMonitorFrame = (
       typedChars: number,
       showCursor: boolean,
-      launching: boolean,
+      moveT: number,
+      runClicked: boolean,
       zoomProgress: number
     ) => {
       if (!sctx) return;
@@ -145,14 +195,15 @@ export default function CinematicIntro3D() {
         30,
         w * 0.5,
         h * 0.5,
-        w * 0.75
+        w * 0.78
       );
-      bgGrad.addColorStop(0, "#12151c");
-      bgGrad.addColorStop(1, "#07080b");
+      bgGrad.addColorStop(0, "#121521");
+      bgGrad.addColorStop(1, "#07080D");
       sctx.fillStyle = bgGrad;
       sctx.fillRect(0, 0, w, h);
 
-      sctx.strokeStyle = "rgba(255, 255, 255, 0.04)";
+      // Subtle architectural grid
+      sctx.strokeStyle = "rgba(167, 139, 250, 0.05)";
       sctx.lineWidth = 1;
       for (let gx = 0; gx < w; gx += 48) {
         sctx.beginPath();
@@ -167,55 +218,161 @@ export default function CinematicIntro3D() {
         sctx.stroke();
       }
 
-      sctx.fillStyle = "#ff5226";
+      // Top IDE Toolbar
+      sctx.fillStyle = "rgba(20, 24, 36, 0.92)";
+      sctx.fillRect(0, 0, w, 58);
+      sctx.strokeStyle = "rgba(255, 255, 255, 0.08)";
       sctx.beginPath();
-      sctx.arc(46, 40, 6, 0, Math.PI * 2);
-      sctx.fill();
+      sctx.moveTo(0, 58);
+      sctx.lineTo(w, 58);
+      sctx.stroke();
 
-      sctx.fillStyle = "rgba(244, 241, 234, 0.45)";
+      // Traffic dots
+      const dots = ["#FF5226", "#565C6E", "#10B981"];
+      dots.forEach((c, idx) => {
+        sctx.fillStyle = c;
+        sctx.beginPath();
+        sctx.arc(36 + idx * 24, 29, 7, 0, Math.PI * 2);
+        sctx.fill();
+      });
+
+      sctx.fillStyle = "rgba(244, 241, 234, 0.78)";
       sctx.font = "600 18px ui-monospace, SFMono-Regular, Menlo, monospace";
       sctx.textAlign = "left";
-      sctx.fillText("RAJ.STUDIO // BOOT SEQUENCE", 66, 46);
+      sctx.fillText("studio.boot.ts — RAJ.DEV", 122, 35);
 
-      const currentText = TYPED_WORD.slice(0, typedChars);
-      sctx.textAlign = "center";
-      sctx.font =
-        "700 84px -apple-system, BlinkMacSystemFont, 'Plus Jakarta Sans', sans-serif";
-      const displayStr = currentText || "";
+      // ▶ RUN button in IDE top-right
+      const btnX = w - 196;
+      const btnY = 10;
+      const btnW = 166;
+      const btnH = 38;
+      const isHoveringBtn = moveT > 0.75;
 
       sctx.save();
-      sctx.shadowColor = "rgba(255, 82, 38, 0.35)";
-      sctx.shadowBlur = 24;
-      sctx.fillStyle = "#f4f1ea";
-      sctx.fillText(displayStr, w * 0.5, h * 0.54);
+      if (runClicked) {
+        sctx.fillStyle = "#10B981";
+        sctx.shadowColor = "rgba(16, 185, 129, 0.65)";
+        sctx.shadowBlur = 22;
+      } else if (isHoveringBtn) {
+        sctx.fillStyle = "#FF5226";
+        sctx.shadowColor = "rgba(255, 82, 38, 0.6)";
+        sctx.shadowBlur = 18;
+      } else {
+        sctx.fillStyle = "rgba(255, 82, 38, 0.16)";
+      }
+      sctx.beginPath();
+      sctx.roundRect(btnX, btnY, btnW, btnH, 19);
+      sctx.fill();
+      sctx.strokeStyle = runClicked ? "#10B981" : "#FF5226";
+      sctx.lineWidth = 2;
+      sctx.stroke();
       sctx.restore();
 
-      if (showCursor) {
-        const metrics = sctx.measureText(displayStr);
-        const caretX = w * 0.5 + metrics.width * 0.5 + 8;
-        sctx.fillStyle = "#ff5226";
-        sctx.fillRect(caretX, h * 0.54 - 64, 6, 72);
+      sctx.fillStyle = runClicked || isHoveringBtn ? "#07080A" : "#F4F1EA";
+      sctx.font = "700 17px ui-monospace, SFMono-Regular, Menlo, monospace";
+      sctx.textAlign = "center";
+      sctx.fillText(runClicked ? "● RUNNING" : "▶ RUN", btnX + btnW / 2, btnY + 25);
+
+      // Live syntax-highlighted typed code lines
+      sctx.textAlign = "left";
+      sctx.font = "600 28px ui-monospace, SFMono-Regular, Menlo, monospace";
+      let remaining = typedChars;
+      let caretLine = 0;
+      let caretX = 96;
+
+      INTRO_CODE_LINES.forEach((line, rowIdx) => {
+        const y = 132 + rowIdx * 62;
+        sctx.fillStyle = "rgba(244, 241, 234, 0.3)";
+        sctx.fillText(`0${rowIdx + 1}`, 34, y);
+
+        let x = 96;
+        for (const tok of line) {
+          if (remaining <= 0) break;
+          const visiblePart = tok.text.slice(0, remaining);
+          remaining -= visiblePart.length;
+          sctx.fillStyle = tok.color;
+          sctx.fillText(visiblePart, x, y);
+          x += sctx.measureText(visiblePart).width;
+          caretLine = rowIdx;
+          caretX = x;
+        }
+      });
+
+      if (showCursor && moveT === 0 && !runClicked) {
+        sctx.fillStyle = "#FF5226";
+        sctx.fillRect(caretX + 6, 132 + caretLine * 62 - 26, 6, 34);
       }
 
-      sctx.font = "500 18px ui-monospace, SFMono-Regular, Menlo, monospace";
-      if (launching) {
-        sctx.fillStyle = "#ff5226";
-        sctx.fillText("LAUNCHING PORTFOLIO...", w * 0.5, h * 0.74);
+      // Bottom status bar
+      sctx.font = "600 18px ui-monospace, SFMono-Regular, Menlo, monospace";
+      if (runClicked) {
+        sctx.fillStyle = "#10B981";
+        sctx.fillText("✓ BUILD PASSED (0ms) — OPENING PORTFOLIO...", 34, h - 34);
+      } else if (moveT > 0) {
+        sctx.fillStyle = "#FF5226";
+        sctx.fillText("→ EXECUTING studio.launch() ...", 34, h - 34);
       } else {
-        sctx.fillStyle = "rgba(244, 241, 234, 0.45)";
-        sctx.fillText("AWAITING INPUT...", w * 0.5, h * 0.74);
+        sctx.fillStyle = "rgba(244, 241, 234, 0.52)";
+        sctx.fillText("TYPING SOURCE CODE...", 34, h - 34);
+      }
+
+      // On-screen pointer cursor sliding onto ▶ RUN and clicking
+      if (moveT > 0) {
+        const startX = caretX + 20;
+        const startY = 132 + caretLine * 62;
+        const targetX = btnX + btnW * 0.52;
+        const targetY = btnY + btnH * 0.55;
+        const easeMove = 1 - Math.pow(1 - moveT, 3);
+        const px = startX + (targetX - startX) * easeMove;
+        const py = startY + (targetY - startY) * easeMove;
+
+        if (runClicked) {
+          sctx.strokeStyle = "#FF5226";
+          sctx.lineWidth = 3;
+          sctx.beginPath();
+          sctx.arc(targetX, targetY, 24, 0, Math.PI * 2);
+          sctx.stroke();
+        }
+
+        sctx.save();
+        sctx.translate(px, py);
+        sctx.fillStyle = "#FF5226";
+        sctx.strokeStyle = "#07080A";
+        sctx.lineWidth = 2.5;
+        sctx.beginPath();
+        sctx.moveTo(0, 0);
+        sctx.lineTo(22, 13);
+        sctx.lineTo(12, 16);
+        sctx.lineTo(8, 26);
+        sctx.closePath();
+        sctx.fill();
+        sctx.stroke();
+        sctx.restore();
       }
 
       if (zoomProgress > 0.25) {
         const alpha = Math.min(1, (zoomProgress - 0.25) * 1.15);
-        sctx.fillStyle = `rgba(7, 8, 10, ${alpha * 0.35})`;
+        sctx.fillStyle = `rgba(7, 8, 13, ${alpha * 0.35})`;
         sctx.fillRect(0, 0, w, h);
       }
 
       screenTexture.needsUpdate = true;
     };
 
-    drawMonitorFrame(0, true, false, 0);
+    drawMonitorFrame(0, true, 0, false, 0);
+
+    // 3D click ripple ring above SculptedMouse when clicking Run
+    const clickRingGeo = new THREE.RingGeometry(0.055, 0.082, 36);
+    const clickRingMat = new THREE.MeshBasicMaterial({
+      color: 0xff5226,
+      transparent: true,
+      opacity: 0,
+      side: THREE.DoubleSide,
+    });
+    const mouseClickRing = new THREE.Mesh(clickRingGeo, clickRingMat);
+    mouseClickRing.rotation.x = -Math.PI / 2;
+    mouseClickRing.position.set(0.42, 0.06, 0.24);
+    scene.add(mouseClickRing);
 
     const keyAnims: KeyAnim[] = [];
     const keyMap = new Map<string, KeyAnim>();
@@ -231,10 +388,15 @@ export default function CinematicIntro3D() {
     let forearmR: THREE.Object3D | undefined;
     let handL: THREE.Object3D | undefined;
     let handR: THREE.Object3D | undefined;
+    let shoulderR: THREE.Object3D | undefined;
+    let mouseObj: THREE.Object3D | undefined;
     let forearmLBaseRotX = 0;
     let forearmRBaseRotX = 0;
+    let forearmRBaseRotY = 0;
+    let shoulderRBaseRotY = 0;
     let handLBaseRotX = 0;
     let handRBaseRotX = 0;
+    let mouseBaseY = 0;
     let haloObj: THREE.Object3D | undefined;
     let haloBaseRotZ = 0;
     let jarvisObj: THREE.Object3D | undefined;
@@ -320,6 +482,8 @@ export default function CinematicIntro3D() {
         forearmR = gltf.scene.getObjectByName("DevForearmR") || undefined;
         handL = gltf.scene.getObjectByName("DevHandL") || undefined;
         handR = gltf.scene.getObjectByName("DevHandR") || undefined;
+        shoulderR = gltf.scene.getObjectByName("DevShoulderR") || undefined;
+        mouseObj = gltf.scene.getObjectByName("SculptedMouse") || undefined;
         haloObj = gltf.scene.getObjectByName("VisionOrbitHalo") || undefined;
         jarvisObj = gltf.scene.getObjectByName("JarvisBody") || undefined;
 
@@ -329,9 +493,14 @@ export default function CinematicIntro3D() {
           headBaseRotY = headObj.rotation.y;
         }
         if (forearmL) forearmLBaseRotX = forearmL.rotation.x;
-        if (forearmR) forearmRBaseRotX = forearmR.rotation.x;
+        if (forearmR) {
+          forearmRBaseRotX = forearmR.rotation.x;
+          forearmRBaseRotY = forearmR.rotation.y;
+        }
+        if (shoulderR) shoulderRBaseRotY = shoulderR.rotation.y;
         if (handL) handLBaseRotX = handL.rotation.x;
         if (handR) handRBaseRotX = handR.rotation.x;
+        if (mouseObj) mouseBaseY = mouseObj.position.y;
         if (haloObj) haloBaseRotZ = haloObj.rotation.z;
         if (jarvisObj) jarvisBaseY = jarvisObj.position.y;
 
@@ -434,43 +603,48 @@ export default function CinematicIntro3D() {
         }
       }
 
-      // 2. Typing sequence ("raj aryan") driving physical character hands + keys
-      const typeStart = 1.25;
-      const charInterval = 0.13;
+      // 2. Typing multi-line code snippet -> right hand moves mouse -> clicks ▶ RUN -> camera zooms in
+      const typeStart = 0.95;
+      const typeDuration = 1.55;
+      const totalChars = INTRO_FULL_TEXT.length;
       let typedCount = 0;
       if (elapsed > typeStart) {
-        typedCount = Math.min(
-          TYPED_WORD.length,
-          Math.floor((elapsed - typeStart) / charInterval) + 1
-        );
+        const typeFrac = THREE.MathUtils.clamp((elapsed - typeStart) / typeDuration, 0, 1);
+        typedCount = Math.floor(typeFrac * totalChars);
       }
 
       while (lastTypedCount < typedCount) {
-        const ch = TYPED_WORD[lastTypedCount];
-        const mapEntry = CHAR_TO_KEY[ch];
-        if (mapEntry) {
-          const anim = keyMap.get(mapEntry.key);
-          if (anim) anim.pressStrength = 1.0;
-          if (mapEntry.hand === "L") leftStrike = 1.0;
-          else rightStrike = 1.0;
-        }
+        const ch = (INTRO_FULL_TEXT[lastTypedCount] || " ").toLowerCase();
+        const mapEntry = CHAR_TO_KEY[ch] ?? {
+          key: lastTypedCount % 2 === 0 ? "Key_2_3" : "Key_2_7",
+          hand: lastTypedCount % 2 === 0 ? "L" : "R",
+        };
+        const anim = keyMap.get(mapEntry.key);
+        if (anim) anim.pressStrength = 1.0;
+        if (mapEntry.hand === "L") leftStrike = 1.0;
+        else rightStrike = 1.0;
         lastTypedCount++;
       }
 
       leftStrike = Math.max(0, leftStrike - dt * 6.5);
       rightStrike = Math.max(0, rightStrike - dt * 6.5);
 
-      // Character animation: poised hands during explosion -> active typing + monitor glance
-      const readyBlend = THREE.MathUtils.clamp((elapsed - 0.8) / 0.45, 0, 1);
+      const moveT = THREE.MathUtils.clamp((elapsed - 2.52) / 0.55, 0, 1);
+      const runClicked = elapsed >= 3.07;
+      const clickAge = Math.max(0, elapsed - 3.07);
+
+      // Character animation: poised -> typing -> reaching mouse & clicking Run
+      const readyBlend = THREE.MathUtils.clamp((elapsed - 0.72) / 0.4, 0, 1);
       const poiseLift = (1 - readyBlend) * 0.28;
+      const mouseReach = moveT * (runClicked ? Math.max(0.65, 1 - clickAge * 0.4) : 1);
+      const mousePress = runClicked && clickAge < 0.22 ? Math.sin((clickAge / 0.22) * Math.PI) : 0;
 
       if (torsoObj) {
         torsoObj.rotation.x =
           torsoBaseRotX - (1 - readyBlend) * 0.12 + Math.sin(elapsed * 2.5) * 0.02;
       }
       if (headObj) {
-        // Look down slightly toward keys while starting, then lift cleanly toward monitor
-        const glanceMonitor = THREE.MathUtils.clamp((elapsed - 1.55) / 0.7, 0, 1);
+        const glanceMonitor = THREE.MathUtils.clamp((elapsed - 1.35) / 0.65, 0, 1);
         headObj.rotation.x =
           headBaseRotX - 0.08 * (1 - glanceMonitor) + Math.sin(elapsed * 3.8) * 0.025;
         headObj.rotation.y = headBaseRotY + Math.sin(elapsed * 2.1) * 0.04;
@@ -480,10 +654,24 @@ export default function CinematicIntro3D() {
           forearmLBaseRotX + poiseLift - leftStrike * 0.16;
         handL.rotation.x = handLBaseRotX - leftStrike * 0.22;
       }
+      if (shoulderR) {
+        shoulderR.rotation.y = shoulderRBaseRotY - mouseReach * 0.24;
+      }
       if (forearmR && handR) {
         forearmR.rotation.x =
-          forearmRBaseRotX + poiseLift - rightStrike * 0.16;
-        handR.rotation.x = handRBaseRotX - rightStrike * 0.22;
+          forearmRBaseRotX + poiseLift - rightStrike * 0.16 - mouseReach * 0.06;
+        forearmR.rotation.y = forearmRBaseRotY - mouseReach * 0.28;
+        handR.rotation.x = handRBaseRotX - rightStrike * 0.22 - mousePress * 0.26;
+      }
+      if (mouseObj) {
+        mouseObj.position.y = mouseBaseY - mousePress * 0.008;
+      }
+      if (runClicked && clickAge < 0.65) {
+        const ringT = clickAge / 0.65;
+        mouseClickRing.scale.setScalar(1 + ringT * 3.2);
+        clickRingMat.opacity = (1 - ringT) * 0.9;
+      } else {
+        clickRingMat.opacity = 0;
       }
       if (haloObj) {
         haloObj.rotation.y = elapsed * 1.1;
@@ -493,20 +681,19 @@ export default function CinematicIntro3D() {
         jarvisObj.position.y = jarvisBaseY + Math.sin(elapsed * 2.8) * 0.01;
       }
 
-      const launching = elapsed > 2.5;
-      const zoomT = THREE.MathUtils.clamp((elapsed - 2.65) / 1.15, 0, 1);
+      const zoomT = THREE.MathUtils.clamp((elapsed - 3.35) / 1.05, 0, 1);
       const zoomEase =
         zoomT < 0.5
           ? 4 * zoomT * zoomT * zoomT
           : 1 - Math.pow(-2 * zoomT + 2, 3) / 2;
 
       const cursorBlink = Math.floor(elapsed * 3.5) % 2 === 0;
-      drawMonitorFrame(typedCount, cursorBlink, launching, zoomEase);
+      drawMonitorFrame(typedCount, cursorBlink, moveT, runClicked, zoomEase);
 
       // 3. Three-stage smooth cinematic camera trajectory
       const curLook = new THREE.Vector3();
-      if (elapsed <= 2.65) {
-        const pullT = THREE.MathUtils.clamp((elapsed - 0.95) / 1.45, 0, 1);
+      if (elapsed <= 3.35) {
+        const pullT = THREE.MathUtils.clamp((elapsed - 0.85) / 1.65, 0, 1);
         const pullEase = 1 - Math.pow(1 - pullT, 3);
         camera.position.lerpVectors(camPosA, camPosB, pullEase);
         curLook.lerpVectors(camLookA, camLookB, pullEase);
@@ -518,7 +705,7 @@ export default function CinematicIntro3D() {
       }
       camera.lookAt(curLook);
 
-      if (elapsed >= 3.82) {
+      if (elapsed >= 4.42) {
         finishIntro();
       }
 

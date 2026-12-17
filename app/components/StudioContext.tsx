@@ -1,94 +1,27 @@
 "use client";
 
-import React, { createContext, useContext, useEffect, useState } from "react";
-
-type Theme = "dark" | "light";
+import React, { createContext, useContext, useEffect } from "react";
 
 interface StudioContextValue {
-  theme: Theme;
-  toggleTheme: (e?: React.MouseEvent<HTMLElement>) => void;
+  theme: "dark";
 }
 
 const StudioContext = createContext<StudioContextValue>({
   theme: "dark",
-  toggleTheme: () => {},
 });
 
 export function StudioProvider({ children }: { children: React.ReactNode }) {
-  const [theme, setTheme] = useState<Theme>("dark");
-
   useEffect(() => {
+    document.documentElement.classList.add("dark");
     try {
-      const saved = localStorage.getItem("raj-signal-theme") as Theme | null;
-      if (saved === "light" || saved === "dark") {
-        setTheme(saved);
-        document.documentElement.classList.toggle("dark", saved === "dark");
-      } else {
-        document.documentElement.classList.add("dark");
-      }
+      localStorage.removeItem("raj-signal-theme");
     } catch {
-      document.documentElement.classList.add("dark");
+      // Ignore storage failures
     }
   }, []);
 
-  const toggleTheme = (e?: React.MouseEvent<HTMLElement>) => {
-    const next: Theme = theme === "dark" ? "light" : "dark";
-
-    const applyTheme = () => {
-      setTheme(next);
-      document.documentElement.classList.toggle("dark", next === "dark");
-      try {
-        localStorage.setItem("raj-signal-theme", next);
-      } catch {
-        // Ignore
-      }
-    };
-
-    const docWithVT = document as Document & {
-      startViewTransition?: (cb: () => void) => { ready: Promise<void> };
-    };
-    const prefersReduced =
-      typeof window !== "undefined" &&
-      window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-
-    if (prefersReduced || !docWithVT.startViewTransition) {
-      applyTheme();
-      return;
-    }
-
-    const rect = e?.currentTarget?.getBoundingClientRect();
-    const x = rect ? rect.left + rect.width / 2 : window.innerWidth - 40;
-    const y = rect ? rect.top + rect.height / 2 : 32;
-    const maxRadius = Math.hypot(
-      Math.max(x, window.innerWidth - x),
-      Math.max(y, window.innerHeight - y)
-    );
-
-    const transition = docWithVT.startViewTransition(() => {
-      applyTheme();
-    });
-
-    transition.ready
-      .then(() => {
-        document.documentElement.animate(
-          {
-            clipPath: [
-              `circle(0px at ${x}px ${y}px)`,
-              `circle(${maxRadius}px at ${x}px ${y}px)`,
-            ],
-          },
-          {
-            duration: 500,
-            easing: "cubic-bezier(0.22, 1, 0.36, 1)",
-            pseudoElement: "::view-transition-new(root)",
-          }
-        );
-      })
-      .catch(() => {});
-  };
-
   return (
-    <StudioContext.Provider value={{ theme, toggleTheme }}>
+    <StudioContext.Provider value={{ theme: "dark" }}>
       {children}
     </StudioContext.Provider>
   );

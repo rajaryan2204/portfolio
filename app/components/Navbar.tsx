@@ -2,9 +2,8 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { Sun, Moon, ArrowUpRight } from "lucide-react";
+import { ArrowUpRight } from "lucide-react";
 import { motion } from "framer-motion";
-import { useStudio } from "./StudioContext";
 import { Magnetic } from "./MotionPrimitives";
 
 const dockItems = [
@@ -16,7 +15,6 @@ const dockItems = [
 ];
 
 export default function Navbar() {
-  const { theme, toggleTheme } = useStudio();
   const [istTime, setIstTime] = useState("");
   const [activeId, setActiveId] = useState<string>("");
 
@@ -92,22 +90,6 @@ export default function Navbar() {
                 <span>{istTime}</span>
               </span>
             )}
-
-            <Magnetic strength={0.2}>
-              <button
-                type="button"
-                onClick={(e) => toggleTheme(e)}
-                className="w-9 h-9 rounded-full border border-border bg-surface hover:border-accent text-foreground flex items-center justify-center transition-colors cursor-pointer"
-                aria-label={theme === "dark" ? "Switch to Light Mode" : "Switch to Dark Mode"}
-                title={theme === "dark" ? "Light Mode" : "Dark Mode"}
-              >
-                {theme === "dark" ? (
-                  <Sun className="w-4 h-4 text-accent" />
-                ) : (
-                  <Moon className="w-4 h-4" />
-                )}
-              </button>
-            </Magnetic>
 
             <Magnetic strength={0.2}>
               <a
