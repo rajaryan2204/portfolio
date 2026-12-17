@@ -2,12 +2,10 @@
 
 import { useState } from "react";
 import { profile } from "@/data/profile";
-import { ArrowUp, Copy, Check, Command } from "lucide-react";
-import { useStudio } from "./StudioContext";
+import { ArrowUp, Copy, Check } from "lucide-react";
 import { Magnetic } from "./MotionPrimitives";
 
 export default function Footer() {
-  const { setCommandOpen } = useStudio();
   const [copied, setCopied] = useState(false);
   const currentYear = new Date().getFullYear();
 
@@ -55,17 +53,6 @@ export default function Footer() {
                     <span>Copy email</span>
                   </>
                 )}
-              </button>
-            </Magnetic>
-
-            <Magnetic>
-              <button
-                type="button"
-                onClick={() => setCommandOpen(true)}
-                className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full border border-border bg-surface hover:border-accent text-xs font-mono text-foreground-muted hover:text-foreground transition-colors cursor-pointer"
-              >
-                <Command className="w-3.5 h-3.5 text-accent" />
-                <span>⌘K</span>
               </button>
             </Magnetic>
 

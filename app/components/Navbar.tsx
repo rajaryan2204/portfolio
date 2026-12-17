@@ -2,10 +2,9 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { Command, Sun, Moon, ArrowUpRight } from "lucide-react";
+import { Sun, Moon, ArrowUpRight } from "lucide-react";
 import { motion } from "framer-motion";
 import { useStudio } from "./StudioContext";
-import CommandPalette from "./CommandPalette";
 import { Magnetic } from "./MotionPrimitives";
 
 const dockItems = [
@@ -17,7 +16,7 @@ const dockItems = [
 ];
 
 export default function Navbar() {
-  const { theme, toggleTheme, setCommandOpen } = useStudio();
+  const { theme, toggleTheme } = useStudio();
   const [istTime, setIstTime] = useState("");
   const [activeId, setActiveId] = useState<string>("");
 
@@ -84,9 +83,6 @@ export default function Navbar() {
             <span className="font-display font-bold tracking-tight text-base">
               RAJ ARYAN
             </span>
-            <span className="hidden sm:inline text-xs font-mono text-foreground-subtle border-l border-border pl-3">
-              PORTFOLIO // &apos;26
-            </span>
           </Link>
 
           <div className="flex items-center gap-2 sm:gap-3 shrink-0">
@@ -96,21 +92,6 @@ export default function Navbar() {
                 <span>{istTime}</span>
               </span>
             )}
-
-            <Magnetic strength={0.2}>
-              <button
-                type="button"
-                onClick={() => setCommandOpen(true)}
-                className="hidden sm:inline-flex items-center gap-2 px-3 py-1.5 rounded-full border border-border bg-surface hover:border-accent text-xs font-mono text-foreground-muted hover:text-foreground transition-colors cursor-pointer"
-                title="Open Quick Command Palette"
-              >
-                <Command className="w-3.5 h-3.5 text-accent" />
-                <span>Menu</span>
-                <kbd className="text-[10px] px-1.5 py-0.5 rounded-full bg-background border border-border text-foreground-subtle">
-                  ⌘K
-                </kbd>
-              </button>
-            </Magnetic>
 
             <Magnetic strength={0.2}>
               <button
@@ -176,21 +157,9 @@ export default function Navbar() {
                 </a>
               );
             })}
-            <div className="w-[1px] h-5 bg-border mx-0.5 sm:mx-1 shrink-0" />
-            <button
-              type="button"
-              onClick={() => setCommandOpen(true)}
-              className="px-2.5 sm:px-3.5 py-2 rounded-full bg-accent text-white text-[11px] sm:text-xs font-mono font-semibold hover:bg-accent-hover transition-colors inline-flex items-center gap-1 whitespace-nowrap shrink-0 cursor-pointer"
-              aria-label="Open Command Palette"
-            >
-              <Command className="w-3.5 h-3.5 hidden sm:inline" />
-              <span>⌘K</span>
-            </button>
           </div>
         </motion.nav>
       </div>
-
-      <CommandPalette />
     </>
   );
 }

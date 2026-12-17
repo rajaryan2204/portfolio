@@ -7,20 +7,15 @@ type Theme = "dark" | "light";
 interface StudioContextValue {
   theme: Theme;
   toggleTheme: (e?: React.MouseEvent<HTMLElement>) => void;
-  commandOpen: boolean;
-  setCommandOpen: React.Dispatch<React.SetStateAction<boolean>>;
 }
 
 const StudioContext = createContext<StudioContextValue>({
   theme: "dark",
   toggleTheme: () => {},
-  commandOpen: false,
-  setCommandOpen: () => {},
 });
 
 export function StudioProvider({ children }: { children: React.ReactNode }) {
   const [theme, setTheme] = useState<Theme>("dark");
-  const [commandOpen, setCommandOpen] = useState(false);
 
   useEffect(() => {
     try {
@@ -34,17 +29,6 @@ export function StudioProvider({ children }: { children: React.ReactNode }) {
     } catch {
       document.documentElement.classList.add("dark");
     }
-  }, []);
-
-  useEffect(() => {
-    const onKeyDown = (e: KeyboardEvent) => {
-      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") {
-        e.preventDefault();
-        setCommandOpen((prev) => !prev);
-      }
-    };
-    window.addEventListener("keydown", onKeyDown);
-    return () => window.removeEventListener("keydown", onKeyDown);
   }, []);
 
   const toggleTheme = (e?: React.MouseEvent<HTMLElement>) => {
@@ -104,9 +88,7 @@ export function StudioProvider({ children }: { children: React.ReactNode }) {
   };
 
   return (
-    <StudioContext.Provider
-      value={{ theme, toggleTheme, commandOpen, setCommandOpen }}
-    >
+    <StudioContext.Provider value={{ theme, toggleTheme }}>
       {children}
     </StudioContext.Provider>
   );

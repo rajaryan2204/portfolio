@@ -4,6 +4,7 @@ import { useState } from "react";
 import { profile } from "@/data/profile";
 import { Code2, Globe, Cpu, Wrench, Pause, Play } from "lucide-react";
 import { motion } from "framer-motion";
+import HeroLanguageDock from "./HeroLanguageDock";
 import { RevealLine } from "./MotionPrimitives";
 
 export default function Skills() {
@@ -55,6 +56,9 @@ export default function Skills() {
             {running ? <Pause className="w-3 h-3" /> : <Play className="w-3 h-3" />}
             <span>{running ? "Pause ribbons" : "Play ribbons"}</span>
           </button>
+        </div>
+        <div className="pt-2">
+          <HeroLanguageDock />
         </div>
       </div>
 
