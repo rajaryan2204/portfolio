@@ -2,16 +2,21 @@
 
 import React, { useEffect, useState } from "react";
 import { motion } from "framer-motion";
-import { ArrowLeft, ArrowRight, ArrowUpRight, RotateCw, Code2 } from "lucide-react";
+import { ArrowLeft, ArrowRight, ArrowUpRight, RotateCw, Terminal } from "lucide-react";
 import DialogModal from "./DialogModal";
+import { renderTechLogo } from "./TechLogos";
 
 export interface SkillFlashcardData {
   id: string;
   title: string;
+  short: string;
   category: string;
   accent: string;
+  focusLabel: string;
+  runtimeLabel: string;
   summary: string;
   code: string;
+  filename: string;
   projects: string[];
   highlights: string[];
 }
@@ -20,10 +25,14 @@ export const SKILL_FLASHCARDS: SkillFlashcardData[] = [
   {
     id: "python",
     title: "Python",
-    category: "Core Language · AI & Vision",
+    short: "PY",
+    category: "AI · Computer Vision · Voice",
     accent: "#3776AB",
+    focusLabel: "YOLOv8 & PyQt6",
+    runtimeLabel: "<30ms Inference",
     summary:
-      "Primary language for YOLOv8 computer vision pipelines, OpenCV desktop eyes, FastAPI inference backends, and Indic voice AI.",
+      "My primary language for real-time computer vision pipelines with YOLOv8 & OpenCV, desktop automation apps in PyQt6, FastAPI model servers, and Indic speech AI assistants.",
+    filename: "visionx_detect.py",
     code: `from ultralytics import YOLO\nmodel = YOLO("yolov8n.pt")\nhits = model.track(frame, conf=0.6)`,
     projects: ["VisionX", "ArogyaDesk", "RajJarvis"],
     highlights: ["Real-time YOLOv8 + OpenCV", "PyQt6 Desktop GUIs", "FastAPI Async Endpoints"],
@@ -31,10 +40,14 @@ export const SKILL_FLASHCARDS: SkillFlashcardData[] = [
   {
     id: "typescript",
     title: "TypeScript",
-    category: "Core Language · Full-Stack",
+    short: "TS",
+    category: "Full-Stack · Type Systems",
     accent: "#3178C6",
+    focusLabel: "Next.js & Prisma",
+    runtimeLabel: "Strict End-to-End",
     summary:
-      "End-to-end strict type safety across Next.js App Router, Prisma ORM schemas, API routes, and WebGL motion components.",
+      "Powers end-to-end strict type safety across Next.js App Router APIs, Prisma database models, WebGL state refs, and responsive interactive interfaces.",
+    filename: "triage_bundle.ts",
     code: `export type TriageBundle = {\n  patientId: string;\n  fhirVersion: "R4";\n};`,
     projects: ["InterviewX AI", "SLIET Voice", "TechFest 3D"],
     highlights: ["Strict App Router APIs", "Prisma + PostgreSQL Types", "Three.js Ref Choreography"],
@@ -42,21 +55,29 @@ export const SKILL_FLASHCARDS: SkillFlashcardData[] = [
   {
     id: "javascript",
     title: "JavaScript",
-    category: "Core Language · Web & DOM",
-    accent: "#F7DF1E",
+    short: "JS",
+    category: "Web Runtime · DOM Motion",
+    accent: "#EAB308",
+    focusLabel: "GSAP & Canvas",
+    runtimeLabel: "60 FPS Loops",
     summary:
-      "Browser runtime performance, GSAP timelines, Canvas animations, and custom interactive tooling.",
-    code: `requestAnimationFrame(() => {\n  scene.render(camera);\n});`,
+      "Used for high-frequency browser animations, GSAP scroll timelines, custom WebGL loops, and zero-lag pointer micro-interactions.",
+    filename: "loop.js",
+    code: `requestAnimationFrame(() => {\n  renderer.render(scene, camera);\n});`,
     projects: ["TechFest 3D", "SLIET Voice"],
     highlights: ["60fps Animation Loops", "DOM & Pointer Physics", "Async Fetch Pipelines"],
   },
   {
     id: "react-nextjs",
     title: "Next.js & React",
-    category: "Web & 3D Stack",
+    short: "NEXT",
+    category: "Web Platforms · App Router",
     accent: "#00B4D8",
+    focusLabel: "SSR & Motion",
+    runtimeLabel: "Edge Ready",
     summary:
-      "Production SSR/RSC web apps pairing clean editorial interfaces with Framer Motion, Tailwind CSS, and modular routes.",
+      "Core web stack for shipping production portals pairing server-rendered App Router pages, Edge OG generation, Framer Motion springs, and accessible dialogs.",
+    filename: "stage.tsx",
     code: `<TiltCard cursorLabel="OPEN">\n  <SceneViewport />\n</TiltCard>`,
     projects: ["ArogyaDesk", "InterviewX AI", "TechFest 3D"],
     highlights: ["App Router & Edge OG", "Framer Motion Springs", "Accessible Native Dialogs"],
@@ -64,10 +85,14 @@ export const SKILL_FLASHCARDS: SkillFlashcardData[] = [
   {
     id: "threejs",
     title: "Three.js & WebGL",
-    category: "Web & 3D Stack",
+    short: "3D",
+    category: "3D Scenes · Shaders · GLB",
     accent: "#FF5226",
+    focusLabel: "Blender -> GLB",
+    runtimeLabel: "60 FPS WebGL",
     summary:
-      "Interactive 3D worlds built from Blender GLB scenes, RoomEnvironment reflections, procedural animations, and GSAP camera timelines.",
+      "Crafts interactive 3D worlds combining custom Blender Python-modeled `.glb` scenes, RoomEnvironment softbox lighting, GSAP scroll cameras, and dynamic CanvasTextures.",
+    filename: "studio_3d.ts",
     code: `loader.load("/models/raj-studio.glb", (gltf) => {\n  scene.add(gltf.scene);\n});`,
     projects: ["TechFest 3D", "Portfolio 3D Studio"],
     highlights: ["Blender 5.3 -> GLB Pipeline", "ACESFilmic + Soft Shadows", "Dynamic CanvasTextures"],
@@ -75,10 +100,14 @@ export const SKILL_FLASHCARDS: SkillFlashcardData[] = [
   {
     id: "flutter-dart",
     title: "Flutter & Dart",
-    category: "Mobile & Ecosystem",
+    short: "DART",
+    category: "Cross-Platform Mobile",
     accent: "#54C5F8",
+    focusLabel: "Material 3 · FCM",
+    runtimeLabel: "Android & iOS",
     summary:
-      "Cross-platform Material 3 Android & iOS companion apps with live Firestore sync, FCM alerts, and Android+macOS bridges.",
+      "Builds production mobile apps for campus ecosystems and real-time Android + macOS bridges with Firestore snapshot streams and push alerts.",
+    filename: "hostel_stream.dart",
     code: `StreamBuilder<QuerySnapshot>(\n  stream: hostelFeed.snapshots(),\n  builder: (ctx, snap) => FeedView(snap),\n)`,
     projects: ["SLIET Hostel Hub", "SyncBridge"],
     highlights: ["Riverpod + Firestore Streams", "FCM Push Notifications", "Android ↔ macOS Clipboard Sync"],
@@ -86,10 +115,14 @@ export const SKILL_FLASHCARDS: SkillFlashcardData[] = [
   {
     id: "cpp",
     title: "C / C++",
-    category: "Embedded & Control",
+    short: "C++",
+    category: "Embedded · Control Systems",
     accent: "#659AD2",
+    focusLabel: "AVR & Control",
+    runtimeLabel: "Real-Time Loops",
     summary:
-      "Low-level control logic, microcontroller firmware on Arduino/AVR, sensor calibration, and engineering computation at SLIET.",
+      "Bridges software and hardware engineering at SLIET — microcontroller firmware on Arduino/AVR, sensor interfacing, and PID control fundamentals.",
+    filename: "control_loop.cpp",
     code: `while (sensor.available()) {\n  pid.compute(sensor.read());\n}`,
     projects: ["Instrumentation & AVR Labs"],
     highlights: ["Arduino / AVR Interfacing", "PID Control Loops", "Signal Conditioning Basics"],
@@ -97,10 +130,14 @@ export const SKILL_FLASHCARDS: SkillFlashcardData[] = [
   {
     id: "fastapi",
     title: "FastAPI & AI",
-    category: "Backend & Inference",
+    short: "API",
+    category: "Async Backends · ML Serving",
     accent: "#009688",
+    focusLabel: "Speech & Triage",
+    runtimeLabel: "Async Python",
     summary:
-      "Low-latency Python REST backends powering speech evaluation, clinical FHIR bundle export, and structured scoring.",
+      "Powers low-latency REST endpoints for AI interview speech scoring, AYUSH + modern clinical triage logic, and ABDM FHIR R4 bundle generation.",
+    filename: "evaluate.py",
     code: `@app.post("/api/evaluate")\nasync def evaluate(payload: SessionInput):\n  return score_transcript(payload)`,
     projects: ["InterviewX AI", "ArogyaDesk"],
     highlights: ["Pydantic Validation", "Speech & Vision Inference", "PostgreSQL / Neon Integration"],
@@ -108,10 +145,14 @@ export const SKILL_FLASHCARDS: SkillFlashcardData[] = [
   {
     id: "docker",
     title: "Docker, Postgres & Tooling",
-    category: "Databases & Tooling",
+    short: "OPS",
+    category: "Infra · Databases · OS Tools",
     accent: "#2496ED",
+    focusLabel: "Containers & DBs",
+    runtimeLabel: "Neon · Firebase",
     summary:
-      "Containerized workflows, Neon serverless PostgreSQL, Firebase Firestore, Linux/macOS automation, and Git CI flows.",
+      "Manages containerized development environments, Neon serverless Postgres migrations, Firestore rules, Git workflows, and macOS system utilities.",
+    filename: "compose.sh",
     code: `docker compose up --build -d\nnpx prisma migrate deploy`,
     projects: ["InterviewX AI", "Mac Controller", "SLIET Hostel Hub"],
     highlights: ["Neon Postgres + Prisma", "Firebase & Firestore", "macOS System Automation"],
@@ -185,20 +226,20 @@ export default function SkillFlashcardModal({
     >
       {activeCard && (
         <div className="space-y-4">
-          <div className="flex items-center justify-between pr-12 text-[11px] font-mono uppercase tracking-[0.2em] text-foreground-subtle">
+          <div className="flex items-center justify-between pr-12 text-[10px] sm:text-[11px] font-mono uppercase tracking-[0.14em] sm:tracking-[0.2em] text-foreground-subtle whitespace-nowrap gap-2">
             <span>
-              FLASHCARD · 0{idx + 1} / 0{SKILL_FLASHCARDS.length}
+              0{idx + 1} / 0{SKILL_FLASHCARDS.length} · CARD
             </span>
             <span style={{ color: activeCard.accent }} className="font-semibold">
-              {flipped ? "CODE & BUILDS" : "CONCEPT CARD"}
+              {flipped ? "CODE & PROJECTS" : "ABOUT SKILL"}
             </span>
           </div>
 
-          {/* 3D Perspective Flip Container */}
-          <div className="relative [perspective:1100px]">
+          {/* 3D Perspective Collectible Flashcard */}
+          <div className="relative [perspective:1200px]">
             <motion.div
               animate={{ rotateY: flipped ? 180 : 0 }}
-              transition={{ type: "spring", stiffness: 260, damping: 24 }}
+              transition={{ type: "spring", stiffness: 250, damping: 24 }}
               style={{ transformStyle: "preserve-3d" }}
               onClick={() => setFlipped((f) => !f)}
               role="button"
@@ -211,49 +252,87 @@ export default function SkillFlashcardModal({
               }}
               aria-label={`Flip ${activeCard.title} flashcard`}
               data-cursor="FLIP"
-              className="relative min-h-[305px] sm:min-h-[275px] w-full cursor-pointer select-none"
+              className="relative min-h-[410px] sm:min-h-[376px] w-full cursor-pointer select-none"
             >
-              {/* FRONT FACE */}
+              {/* FRONT FACE — Prominent SVG Brand Logo + About Details */}
               <div
                 style={{
                   backfaceVisibility: "hidden",
                   WebkitBackfaceVisibility: "hidden",
+                  backgroundImage: `radial-gradient(280px circle at 50% 18%, ${activeCard.accent}24, transparent 72%)`,
                 }}
-                className="absolute inset-0 rounded-2xl border border-border bg-background p-5 sm:p-6 flex flex-col justify-between shadow-inner"
+                className="absolute inset-0 rounded-2xl border border-border bg-background p-5 sm:p-6 flex flex-col justify-between overflow-hidden shadow-inner"
               >
-                <div className="space-y-3">
-                  <div className="flex items-center justify-between gap-3">
+                <div className="flex flex-col items-center text-center space-y-3 pt-1">
+                  {/* Prominent Brand Emblem */}
+                  <motion.div
+                    key={activeCard.id}
+                    initial={{ scale: 0.8, rotate: -6 }}
+                    animate={{ scale: 1, rotate: 0 }}
+                    transition={{ type: "spring", stiffness: 320, damping: 20 }}
+                    style={{
+                      boxShadow: `0 12px 32px -10px ${activeCard.accent}55`,
+                      borderColor: `${activeCard.accent}55`,
+                    }}
+                    className="w-20 h-20 rounded-3xl border bg-surface/90 flex items-center justify-center"
+                  >
+                    {renderTechLogo(activeCard.id, 46)}
+                  </motion.div>
+
+                  <div className="space-y-1">
                     <span
-                      style={{ borderColor: activeCard.accent, color: activeCard.accent }}
-                      className="text-[10px] font-mono uppercase tracking-widest px-2.5 py-1 rounded-full border"
+                      style={{ color: activeCard.accent }}
+                      className="text-[10px] font-mono uppercase tracking-[0.22em] font-semibold block"
                     >
                       {activeCard.category}
                     </span>
-                    <Code2 className="w-4 h-4 text-foreground-subtle" />
+                    <h1
+                      id="skill-flashcard-title"
+                      className="font-display text-3xl sm:text-4xl font-bold text-foreground tracking-tight"
+                    >
+                      {activeCard.title}
+                    </h1>
                   </div>
 
-                  <h1
-                    id="skill-flashcard-title"
-                    className="font-display text-3xl sm:text-4xl font-bold text-foreground tracking-tight pt-1"
-                  >
-                    {activeCard.title}
-                  </h1>
-
-                  <p className="text-sm text-foreground-muted leading-relaxed">
+                  <p className="text-xs sm:text-sm text-foreground-muted leading-relaxed max-w-md">
                     {activeCard.summary}
                   </p>
                 </div>
 
-                <div className="pt-4 border-t border-border flex items-center justify-between text-xs font-mono text-foreground-subtle">
-                  <span>Tap card to flip for code &amp; projects</span>
-                  <span className="inline-flex items-center gap-1.5 text-accent font-semibold">
-                    <RotateCw className="w-3.5 h-3.5" />
-                    <span>Flip</span>
-                  </span>
+                {/* Spec Strip + Flip Prompt */}
+                <div className="space-y-3 pt-2">
+                  <div className="grid grid-cols-3 gap-1.5 sm:gap-2 text-center font-mono text-[9.5px] sm:text-[10px]">
+                    <div className="rounded-xl border border-border bg-surface/70 px-1.5 sm:px-2 py-2">
+                      <span className="text-foreground-subtle block">FOCUS</span>
+                      <span className="text-foreground font-semibold leading-tight block mt-0.5">
+                        {activeCard.focusLabel}
+                      </span>
+                    </div>
+                    <div className="rounded-xl border border-border bg-surface/70 px-1.5 sm:px-2 py-2">
+                      <span className="text-foreground-subtle block">RUNTIME</span>
+                      <span className="text-foreground font-semibold leading-tight block mt-0.5">
+                        {activeCard.runtimeLabel}
+                      </span>
+                    </div>
+                    <div className="rounded-xl border border-border bg-surface/70 px-1.5 sm:px-2 py-2">
+                      <span className="text-foreground-subtle block">SHIPPED</span>
+                      <span className="text-foreground font-semibold leading-tight block mt-0.5">
+                        {activeCard.projects.length} Builds
+                      </span>
+                    </div>
+                  </div>
+
+                  <div className="pt-2.5 pb-0.5 border-t border-border/80 flex items-center justify-between text-[11px] sm:text-xs font-mono text-foreground-subtle">
+                    <span>Tap card to view code &amp; builds</span>
+                    <span className="inline-flex items-center gap-1.5 text-accent font-semibold">
+                      <RotateCw className="w-3.5 h-3.5" />
+                      <span>Flip</span>
+                    </span>
+                  </div>
                 </div>
               </div>
 
-              {/* BACK FACE */}
+              {/* BACK FACE — Brand Mini Header + IDE Code + Projects Built */}
               <div
                 style={{
                   backfaceVisibility: "hidden",
@@ -263,17 +342,32 @@ export default function SkillFlashcardModal({
                 className="absolute inset-0 rounded-2xl border border-accent/50 bg-background p-5 sm:p-6 flex flex-col justify-between shadow-inner"
               >
                 <div className="space-y-3.5">
-                  <div className="flex items-center justify-between text-xs font-mono text-foreground-subtle">
-                    <span>{activeCard.title} {`// Snippet`}</span>
+                  <div className="flex items-center justify-between text-xs font-mono">
+                    <span className="inline-flex items-center gap-2 font-semibold text-foreground">
+                      {renderTechLogo(activeCard.id, 18)}
+                      <span>{activeCard.title}</span>
+                    </span>
                     <span className="inline-flex items-center gap-1 text-accent">
                       <RotateCw className="w-3 h-3" />
                       <span>Front</span>
                     </span>
                   </div>
 
-                  <pre className="rounded-xl border border-border bg-surface p-3.5 text-[11px] sm:text-xs font-mono text-foreground overflow-x-auto leading-relaxed">
-                    <code>{activeCard.code}</code>
-                  </pre>
+                  {/* Mini IDE Code Block */}
+                  <div className="rounded-xl border border-border bg-[#0B0D12] overflow-hidden text-left">
+                    <div className="px-3 py-2 border-b border-white/10 flex items-center justify-between text-[10px] font-mono text-white/60 bg-[#141821]">
+                      <span className="inline-flex items-center gap-1.5">
+                        <span className="w-2 h-2 rounded-full bg-[#FF5226]" />
+                        <span className="w-2 h-2 rounded-full bg-[#F59E0B]" />
+                        <span className="w-2 h-2 rounded-full bg-[#10B981]" />
+                        <span className="ml-1 text-white/80">{activeCard.filename}</span>
+                      </span>
+                      <Terminal className="w-3 h-3 text-[#FF5226]" />
+                    </div>
+                    <pre className="p-3.5 text-[11px] sm:text-xs font-mono text-[#E5E7EB] overflow-x-auto leading-relaxed">
+                      <code>{activeCard.code}</code>
+                    </pre>
+                  </div>
 
                   <div className="flex flex-wrap gap-1.5">
                     {activeCard.highlights.map((h) => (
@@ -292,7 +386,7 @@ export default function SkillFlashcardModal({
                   onClick={(e) => e.stopPropagation()}
                 >
                   <span className="text-[10px] font-mono uppercase tracking-wider text-foreground-subtle">
-                    Built:
+                    Built with {activeCard.short}:
                   </span>
                   {activeCard.projects.map((p) => (
                     <a
@@ -308,6 +402,28 @@ export default function SkillFlashcardModal({
                 </div>
               </div>
             </motion.div>
+          </div>
+
+          {/* Quick Logo Switcher Strip */}
+          <div className="flex items-center justify-center gap-1.5 flex-wrap pt-1">
+            {SKILL_FLASHCARDS.map((card) => {
+              const selected = card.id === activeCard.id;
+              return (
+                <button
+                  key={card.id}
+                  type="button"
+                  onClick={() => onSelectCard(card)}
+                  aria-label={`Switch to ${card.title}`}
+                  className={`p-1.5 rounded-lg border transition-all cursor-pointer ${
+                    selected
+                      ? "border-accent bg-surface scale-110"
+                      : "border-transparent opacity-55 hover:opacity-100 hover:border-border"
+                  }`}
+                >
+                  {renderTechLogo(card.id, 18)}
+                </button>
+              );
+            })}
           </div>
 
           {/* Flashcard Deck Navigation */}
@@ -327,7 +443,7 @@ export default function SkillFlashcardModal({
               className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-accent text-white text-xs font-mono font-semibold hover:bg-accent-hover transition-colors cursor-pointer"
             >
               <RotateCw className="w-3.5 h-3.5" />
-              <span>{flipped ? "Show Front" : "Flip Card"}</span>
+              <span>{flipped ? "Show Logo Card" : "Flip Card"}</span>
             </button>
 
             <button
