@@ -45,21 +45,17 @@ export default function Contact() {
     setStatusMessage("");
 
     try {
-      await fetch("/api/contact", {
+      const res = await fetch("/api/contact", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(formData),
       });
 
-      if (typeof window !== "undefined") {
-        window.open(mailtoLink, "_blank");
-      }
-
+      if(!res.ok || !(await res.json()).success) throw new Error();
       setSubmitted(true);
-      setStatusMessage("Message sent and saved successfully.");
+      setStatusMessage("Message received.");
     } catch {
-      setSubmitted(true);
-      setStatusMessage("Message prepared for email client.");
+      setStatusMessage("Could not save your message. Please retry or send it by email.");
     } finally {
       setSubmitting(false);
     }
@@ -162,8 +158,8 @@ export default function Contact() {
             transition={{ duration: 0.55 }}
             className="lg:col-span-7"
           >
-            <div role="status" aria-live="polite" className="visually-hidden">
-              {statusMessage}
+            <div role="status" aria-live="polite" className={submitted?"visually-hidden":"mb-3 text-sm font-medium"}>
+              {statusMessage} {!submitted && statusMessage && <a className="underline" href={mailtoLink}>Open email draft</a>}
             </div>
 
             {submitted ? (
@@ -175,8 +171,7 @@ export default function Contact() {
                   </h3>
                   <p className="text-sm text-foreground-muted leading-relaxed max-w-md mx-auto">
                     Thank you,{" "}
-                    <span className="font-medium text-foreground">{formData.name}</span>. Your note has been routed to{" "}
-                    <code className="font-mono text-xs">{profile.email}</code>.
+                    <span className="font-medium text-foreground">{formData.name}</span>. Your message has been saved.
                   </p>
                 </div>
 
@@ -224,7 +219,7 @@ export default function Contact() {
                   </span>
                   <span className="text-[11px] font-mono text-accent flex items-center gap-1.5">
                     <Send className="w-3 h-3" />
-                    <span>Delivers to Inbox</span>
+                    <span>Contact form</span>
                   </span>
                 </div>
 
@@ -352,7 +347,7 @@ export default function Contact() {
                       </>
                     ) : (
                       <>
-                        <span>Send to Raj&apos;s Inbox</span>
+                        <span>Send message</span>
                         <ArrowRight className="w-4 h-4" />
                       </>
                     )}

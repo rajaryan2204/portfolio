@@ -1,8 +1,11 @@
-import { NextResponse } from "next/server";
+import { ownerOnly } from "@/lib/owner";
+import { NextRequest, NextResponse } from "next/server";
 import { profile } from "@/data/profile";
 import { saveContactMessage, fetchContactMessages } from "@/lib/db";
 
-export async function GET() {
+export async function GET(req: NextRequest) {
+  const denied = await ownerOnly(req);
+  if (denied) return denied;
   try {
     const messages = await fetchContactMessages();
     return NextResponse.json({ success: true, messages });
@@ -33,6 +36,7 @@ export async function POST(req: Request) {
       message,
     });
 
+    if (!savedMsg) return NextResponse.json({success:false}, {status:503});
     return NextResponse.json({
       success: true,
       message: "Message received and stored in database.",

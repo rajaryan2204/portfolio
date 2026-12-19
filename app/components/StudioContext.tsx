@@ -1,32 +1,36 @@
 "use client";
+import {
+  createContext,
+  useContext,
+  useEffect,
+  useState,
+  type ReactNode,
+} from "react";
+import { MotionConfig } from "framer-motion";
 
-import React, { createContext, useContext, useEffect } from "react";
-
-interface StudioContextValue {
-  theme: "dark";
-}
-
-const StudioContext = createContext<StudioContextValue>({
-  theme: "dark",
-});
-
-export function StudioProvider({ children }: { children: React.ReactNode }) {
-  useEffect(() => {
-    document.documentElement.classList.add("dark");
+const StudioContext = createContext<{
+  theme: "light" | "dark";
+  toggle: () => void;
+}>({ theme: "light", toggle: () => {} });
+export function StudioProvider({ children }: { children: ReactNode }) {
+  const [dark, setDark] = useState(false);
+  useEffect(
+    () => setDark(document.documentElement.classList.contains("dark")),
+    [],
+  );
+  function toggle() {
+    const next = document.documentElement.classList.toggle("dark");
+    setDark(next);
     try {
-      localStorage.removeItem("raj-signal-theme");
-    } catch {
-      // Ignore storage failures
-    }
-  }, []);
-
+      localStorage.setItem("raj-theme", next ? "dark" : "light");
+    } catch {}
+  }
   return (
-    <StudioContext.Provider value={{ theme: "dark" }}>
-      {children}
+    <StudioContext.Provider value={{ theme: dark ? "dark" : "light", toggle }}>
+      <MotionConfig reducedMotion="user">{children}</MotionConfig>
     </StudioContext.Provider>
   );
 }
-
 export function useStudio() {
   return useContext(StudioContext);
 }

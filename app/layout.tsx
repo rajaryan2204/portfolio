@@ -1,41 +1,8 @@
 import type { Metadata, Viewport } from "next";
-import {
-  Outfit,
-  Space_Grotesk,
-  Fraunces,
-  JetBrains_Mono,
-} from "next/font/google";
 import "./globals.css";
+import "./studio.css";
 import { profile } from "@/data/profile";
 import { StudioProvider } from "./components/StudioContext";
-import CustomCursor from "./components/CustomCursor";
-
-const sans = Outfit({
-  subsets: ["latin"],
-  variable: "--font-sans",
-  display: "swap",
-});
-
-const display = Space_Grotesk({
-  subsets: ["latin"],
-  weight: ["500", "600", "700"],
-  variable: "--font-display",
-  display: "swap",
-});
-
-const serif = Fraunces({
-  subsets: ["latin"],
-  weight: ["400", "500"],
-  style: ["normal", "italic"],
-  variable: "--font-serif",
-  display: "swap",
-});
-
-const mono = JetBrains_Mono({
-  subsets: ["latin"],
-  variable: "--font-mono",
-  display: "swap",
-});
 
 const SITE_URL = "https://rajaryandev.vercel.app";
 
@@ -85,7 +52,7 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: "#08090F",
+  themeColor: "#f7f6f2",
   width: "device-width",
   initialScale: 1,
 };
@@ -96,23 +63,16 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html
-      lang="en"
-      className={`${sans.variable} ${display.variable} ${serif.variable} ${mono.variable} dark scroll-smooth`}
-      suppressHydrationWarning
-    >
+    <html lang="en" className="portfolio" suppressHydrationWarning>
       <head>
         <script
           dangerouslySetInnerHTML={{
-            __html: `try{localStorage.removeItem('raj-signal-theme');document.documentElement.classList.add('dark');}catch(e){}`,
+            __html: `try{document.documentElement.classList.toggle('dark',localStorage.getItem('raj-theme')==='dark');}catch(e){}`,
           }}
         />
       </head>
       <body className="bg-background text-foreground antialiased min-h-dvh font-sans selection:bg-accent/25 selection:text-foreground">
-        <StudioProvider>
-          <CustomCursor />
-          {children}
-        </StudioProvider>
+        <StudioProvider>{children}</StudioProvider>
       </body>
     </html>
   );

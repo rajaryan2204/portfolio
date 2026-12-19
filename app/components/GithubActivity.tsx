@@ -6,12 +6,12 @@ import { Github, CheckCircle2 } from "lucide-react";
 import { motion } from "framer-motion";
 import { profile } from "@/data/profile";
 import { useStudio } from "./StudioContext";
-import { CountUp, Magnetic, RevealLine, TiltCard } from "./MotionPrimitives";
+import { Magnetic, RevealLine, TiltCard } from "./MotionPrimitives";
 
 export default function GithubActivity() {
   const { theme } = useStudio();
-  const [repoCount, setRepoCount] = useState<number>(15);
-  const [totalStars, setTotalStars] = useState<number>(45);
+  const [repoCount, setRepoCount] = useState<number | null>(null);
+  const [totalStars, setTotalStars] = useState<number | null>(null);
 
   useEffect(() => {
     async function fetchStats() {
@@ -19,14 +19,14 @@ export default function GithubActivity() {
         const res = await fetch("/api/github");
         if (res.ok) {
           const data = await res.json();
-          if (data.repositories && Array.isArray(data.repositories)) {
+          if (data.source !== "curated_fallback" && data.repositories && Array.isArray(data.repositories)) {
             setRepoCount(data.repositories.length);
             const stars = data.repositories.reduce(
               (acc: number, r: { stargazers_count?: number }) =>
                 acc + (r.stargazers_count || 0),
               0
             );
-            if (stars > 0) setTotalStars(stars);
+            setTotalStars(stars);
           }
         }
       } catch {
@@ -87,7 +87,7 @@ export default function GithubActivity() {
                   Continuous Commits &amp; Open-Source Activity
                 </span>
               </div>
-              <span className="text-foreground-subtle">2025 — 2026</span>
+              <span className="text-foreground-subtle">Past year</span>
             </div>
 
             <div className="p-5 sm:p-6 space-y-3">
@@ -116,7 +116,7 @@ export default function GithubActivity() {
                   Repositories
                 </dt>
                 <dd className="font-display text-2xl font-bold text-foreground">
-                  <CountUp target={repoCount} suffix=" Repos" />
+                  {repoCount ?? "—"} Repos
                 </dd>
               </div>
               <div className="p-4 sm:p-5 space-y-1">
@@ -124,7 +124,7 @@ export default function GithubActivity() {
                   Stars Earned
                 </dt>
                 <dd className="font-display text-2xl font-bold text-accent">
-                  <CountUp target={totalStars} suffix=" ★" />
+                  {totalStars ?? "—"} ★
                 </dd>
               </div>
               <div className="p-4 sm:p-5 space-y-1">

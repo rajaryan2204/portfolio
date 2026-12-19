@@ -1,12 +1,18 @@
-import { NextResponse } from "next/server";
+import { profile } from "@/data/profile";
+import { ownerOnly, verifiedEmail } from "@/lib/owner";
+import { NextRequest, NextResponse } from "next/server";
 import { fetchApplications, insertApplication, updateApplicationStatus, fetchUserApplications } from "@/lib/db";
 import { Application } from "@/lib/collaborationStore";
 
-export async function GET(req: Request) {
+export async function GET(req: NextRequest) {
   try {
     const { searchParams } = new URL(req.url);
     const email = searchParams.get("email");
 
+    const viewer = await verifiedEmail(req);
+    if (!viewer || (viewer !== profile.email && viewer !== email?.toLowerCase())) {
+      return NextResponse.json({success:false}, {status:403});
+    }
     if (email) {
       const userApps = await fetchUserApplications(email);
       return NextResponse.json({ success: true, applications: userApps });
@@ -64,7 +70,9 @@ export async function POST(req: Request) {
   }
 }
 
-export async function PATCH(req: Request) {
+export async function PATCH(req: NextRequest) {
+  const denied = await ownerOnly(req);
+  if (denied) return denied;
   try {
     const { id, status } = await req.json();
 

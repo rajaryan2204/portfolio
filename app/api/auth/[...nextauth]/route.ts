@@ -19,7 +19,7 @@ const authOptions: NextAuthOptions = {
         ]
       : []),
   ],
-  secret: process.env.NEXTAUTH_SECRET || "raj_portfolio_secret_key_2204_sliet",
+  secret: process.env.NEXTAUTH_SECRET,
   session: {
     strategy: "jwt",
   },
@@ -31,7 +31,11 @@ const authOptions: NextAuthOptions = {
       }
       return session;
     },
-    async jwt({ token, user }) {
+    async jwt({ token, user, account, profile }) {
+      if (account) {
+        token.verifiedGoogle = account.provider === "google" &&
+          !!profile && "email_verified" in profile && profile.email_verified === true;
+      }
       if (user) {
         token.sub = user.id;
       }

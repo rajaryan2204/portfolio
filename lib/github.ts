@@ -35,6 +35,7 @@ export async function getGitHubRepositories(username: string): Promise<FetchRepo
       if (data?.success && Array.isArray(data.repositories)) {
         return {
           repositories: data.repositories,
+          isPlaceholder: data.source === "curated_fallback",
           error: null,
           rateLimited: false,
         };
