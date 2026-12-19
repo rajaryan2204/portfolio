@@ -16,11 +16,11 @@ import {
   Mic,
   Layers,
 } from "lucide-react";
-import { motion, AnimatePresence } from "framer-motion";
+import Image from "next/image";
 import { profile } from "@/data/profile";
 import { GitHubRepository, getGitHubRepositories } from "@/lib/github";
 import DialogModal from "./DialogModal";
-import { Magnetic, RevealLine, TiltCard } from "./MotionPrimitives";
+import { Magnetic, TiltCard } from "./MotionPrimitives";
 
 const REPO_FILTERS = [
   "All",
@@ -54,14 +54,19 @@ const PROJECTS: ProjectEntry[] = [
     id: "techfest-3d",
     num: "01",
     title: "TechFest 3D",
-    role: "3D WebGL Portal",
+    role: "Interactive 3D festival site",
     stack: "Next.js · Three.js · R3F · GSAP",
     metric: "60 FPS WebGL",
     summary:
       "Interactive 3D WebGL portal engineered with React Three Fiber and GSAP featuring cinematic Earth/Mist/Ring viewports, scroll-choreographed cameras, and live workshop flows.",
     architectureNote:
       "GSAP ScrollTrigger writes normalized scroll progress directly into mutable Three.js refs so the R3F render loop runs at 60fps without triggering React re-renders.",
-    highlights: ["Three.js & R3F Canvas", "GSAP Scroll Timelines", "Event & Workshop Flow", "Tailwind CSS + Next.js"],
+    highlights: [
+      "Three.js & R3F Canvas",
+      "GSAP Scroll Timelines",
+      "Event & Workshop Flow",
+      "Tailwind CSS + Next.js",
+    ],
     liveUrl: "https://techfest-3d-pi.vercel.app",
     githubUrl: "https://github.com/rajaryan2204/techfest-3d",
     icon: Sparkles,
@@ -71,14 +76,19 @@ const PROJECTS: ProjectEntry[] = [
     id: "arogyadesk-sih2026",
     num: "02",
     title: "ArogyaDesk",
-    role: "SIH 2026 · Clinical Voice AI",
+    role: "Multilingual patient intake",
     stack: "Next.js · Indic Voice NLP · FHIR R4",
     metric: "8m → 45s Intake",
     summary:
       "Multilingual First-Mile Clinical Intake & Decision-Support System built for Ministry of Ayush & AIIA (PS 26047), featuring 13 Indic voice inputs, AYUSH + Modern triage, and ABDM FHIR R4.",
     architectureNote:
       "Pairs 13-language speech/touch intake with deterministic Prakriti & Ashtavidha triage rules to export compliant ABDM FHIR R4 bundles in noisy OPD environments.",
-    highlights: ["13 Indic Voice Intake", "AYUSH & Modern Triage", "ABDM FHIR R4 Export", "Ministry of Ayush PS 26047"],
+    highlights: [
+      "13 Indic Voice Intake",
+      "AYUSH & Modern Triage",
+      "ABDM FHIR R4 Export",
+      "Ministry of Ayush PS 26047",
+    ],
     liveUrl: "https://patient-case-taking-app.vercel.app",
     githubUrl: "https://github.com/rajaryan2204/arogyadesk-sih2026",
     icon: Activity,
@@ -95,7 +105,12 @@ const PROJECTS: ProjectEntry[] = [
       "Production Flutter + Firebase mobile companion for university hostel administration and students with real-time grievance tracking, digital mess menus, and FCM alerts.",
     architectureNote:
       "Uses Riverpod state management over Firestore real-time snapshots with domain-restricted student authentication and automated Firebase Cloud Messaging triggers.",
-    highlights: ["Material 3 Mobile UI", "Firebase Auth & Firestore", "FCM Push Alerts", "Grievance & Mess Ops"],
+    highlights: [
+      "Material 3 Mobile UI",
+      "Firebase Auth & Firestore",
+      "FCM Push Alerts",
+      "Grievance & Mess Ops",
+    ],
     liveUrl: "https://github.com/rajaryan2204/sliet_hostel_hub",
     githubUrl: "https://github.com/rajaryan2204/sliet_hostel_hub",
     icon: Smartphone,
@@ -105,14 +120,19 @@ const PROJECTS: ProjectEntry[] = [
     id: "interviewx-ai",
     num: "04",
     title: "InterviewX AI",
-    role: "AI Evaluation Engine",
-    stack: "Next.js 15 · FastAPI · PostgreSQL",
+    role: "AI interview practice",
+    stack: "Next.js · FastAPI · PostgreSQL",
     metric: "Real-Time Eval",
     summary:
-      "Full-stack AI interview simulator with Next.js 15, FastAPI, and PostgreSQL for coding & system design mocks with real-time speech evaluation and structured scoring.",
+      "Practice technical interviews by voice or text, solve coding problems and review saved answers alongside AI feedback.",
     architectureNote:
-      "Asynchronous FastAPI + SQLAlchemy 2.0 backend containerized with Docker streams speech transcripts and scores candidates against deterministic rubric matrices.",
-    highlights: ["Coding & System Design Mocks", "Speech Evaluation", "FastAPI + PostgreSQL 16", "Structured Scoring"],
+      "A Next.js client connects to FastAPI and PostgreSQL. The app saves answers separately from evaluations, so a candidate can retry unavailable feedback without repeating the interview.",
+    highlights: [
+      "Coding & System Design Mocks",
+      "Voice practice",
+      "Python and JavaScript execution",
+      "Feedback retry",
+    ],
     liveUrl: "https://interviewx-ai-one.vercel.app",
     githubUrl: "https://github.com/rajaryan2204/interviewx-ai",
     icon: Cpu,
@@ -129,7 +149,12 @@ const PROJECTS: ProjectEntry[] = [
       "Full-stack campus portal and voice-integrated student feedback platform for SLIET grievance escalation, anonymous reporting, and live campus polls.",
     architectureNote:
       "Role-based moderation pipeline backed by Prisma ORM and PostgreSQL separates anonymous student submissions from verified campus news feeds.",
-    highlights: ["Role-Based Moderation", "Anonymous Reporting", "Live Campus Polls", "Verified News Board"],
+    highlights: [
+      "Role-Based Moderation",
+      "Anonymous Reporting",
+      "Live Campus Polls",
+      "Verified News Board",
+    ],
     liveUrl: "https://www.slietvoice.in",
     githubUrl: "https://github.com/rajaryan2204/slietvoice",
     icon: Globe,
@@ -146,7 +171,12 @@ const PROJECTS: ProjectEntry[] = [
       "Desktop AI computer vision assistant for real-time object tracking, multi-region screen bounding, and automated visual triggers with sub-30ms inference.",
     architectureNote:
       "Decouples screen capture and YOLOv8 tensor inference into an isolated PyQt6 worker thread with bounded ring-buffer frame dropping to keep GUI controls instant.",
-    highlights: ["YOLOv8 Real-Time Tracking", "PyQt6 Non-Blocking GUI", "OpenCV ROI Pipeline", "Visual Triggers"],
+    highlights: [
+      "YOLOv8 Real-Time Tracking",
+      "PyQt6 Non-Blocking GUI",
+      "OpenCV ROI Pipeline",
+      "Visual Triggers",
+    ],
     liveUrl: "https://github.com/rajaryan2204/VisionX",
     githubUrl: "https://github.com/rajaryan2204/VisionX",
     icon: Eye,
@@ -163,7 +193,12 @@ const PROJECTS: ProjectEntry[] = [
       "Cross-device ecosystem connecting Android and macOS for instantaneous bi-directional clipboard sync, remote screen lock, and system volume triggers.",
     architectureNote:
       "Event-driven local-subnet socket transport eliminates cloud round-trips and keeps clipboard payloads inside the user's LAN.",
-    highlights: ["Sub-50ms Clipboard Sync", "Android + macOS Bridge", "Remote Screen Lock", "LAN Security"],
+    highlights: [
+      "Sub-50ms Clipboard Sync",
+      "Android + macOS Bridge",
+      "Remote Screen Lock",
+      "LAN Security",
+    ],
     liveUrl: "https://github.com/rajaryan2204/SyncBridge",
     githubUrl: "https://github.com/rajaryan2204/SyncBridge",
     icon: Layers,
@@ -180,7 +215,12 @@ const PROJECTS: ProjectEntry[] = [
       "Custom Python AI voice assistant for desktop task automation, continuous speech recognition, command parsing, and conversational execution.",
     architectureNote:
       "Modular command-intent parser maps desktop audio triggers to OS-level automation scripts and speech synthesis.",
-    highlights: ["Voice Command Parser", "Speech Synthesis", "Desktop Automation", "Modular Python Core"],
+    highlights: [
+      "Voice Command Parser",
+      "Speech Synthesis",
+      "Desktop Automation",
+      "Modular Python Core",
+    ],
     liveUrl: "https://github.com/rajaryan2204/RajJarvis",
     githubUrl: "https://github.com/rajaryan2204/RajJarvis",
     icon: Mic,
@@ -190,10 +230,14 @@ const PROJECTS: ProjectEntry[] = [
 
 export default function Projects() {
   const [repositories, setRepositories] = useState<GitHubRepository[]>([]);
+  const [offline, setOffline] = useState(false);
   const [loading, setLoading] = useState(true);
   const [repoFilter, setRepoFilter] = useState<RepoFilterType>("All");
-  const [hoveredId, setHoveredId] = useState<string>(PROJECTS[0].id);
-  const [selectedProject, setSelectedProject] = useState<ProjectEntry | null>(null);
+  const [allRepos, setAllRepos] = useState(false);
+  const [expanded, setExpanded] = useState(false);
+  const [selectedProject, setSelectedProject] = useState<ProjectEntry | null>(
+    null,
+  );
 
   useEffect(() => {
     let active = true;
@@ -201,6 +245,7 @@ export default function Projects() {
       setLoading(true);
       const res = await getGitHubRepositories(profile.username);
       if (!active) return;
+      setOffline(!!res.isPlaceholder || !!res.error);
       if (res.repositories?.length) {
         setRepositories(res.repositories);
       }
@@ -221,218 +266,90 @@ export default function Projects() {
         ""
       ).toLowerCase();
       if (repoFilter === "Flutter / Dart") {
-        return effectiveLang.includes("flutter") || effectiveLang.includes("dart");
+        return (
+          effectiveLang.includes("flutter") || effectiveLang.includes("dart")
+        );
       }
       if (repoFilter === "Other") {
-        const std = ["javascript", "typescript", "python", "c++", "c", "flutter", "dart"];
+        const std = [
+          "javascript",
+          "typescript",
+          "python",
+          "c++",
+          "c",
+          "flutter",
+          "dart",
+        ];
         return !std.some((l) => effectiveLang.includes(l));
       }
       return effectiveLang.includes(repoFilter.toLowerCase());
     });
   }, [repositories, repoFilter]);
 
-  const activePreview = PROJECTS.find((p) => p.id === hoveredId) || PROJECTS[0];
-  const PreviewIcon = activePreview.icon;
-
+  const featured = [PROJECTS[3], PROJECTS[0], PROJECTS[1]];
+  const images = ["interview", "techfest", "arogya"];
   return (
-    <section
-      id="projects"
-      className="py-20 md:py-28 max-w-6xl mx-auto px-5 sm:px-8 border-b border-border"
-    >
+    <section id="projects" className="bound showcase">
       <div className="space-y-14">
-        {/* Kinetic Section Title */}
-        <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 border-b border-border pb-6">
-          <div>
-            <span className="text-[11px] font-mono uppercase tracking-[0.22em] text-accent font-semibold block mb-2">
-              01 // SELECTED WORKS
-            </span>
-            <h2 className="font-display text-3xl sm:text-5xl font-bold tracking-tight text-foreground">
-              <RevealLine>
-                Built to{" "}
-                <span className="font-serif italic font-normal text-accent">
-                  move &amp; solve.
-                </span>
-              </RevealLine>
+        <div>
+          <div className="work-head">
+            <h2>
+              Selected projects<span>.</span>
             </h2>
+            <button
+              aria-expanded={expanded}
+              aria-controls="more-projects"
+              onClick={() => setExpanded(!expanded)}
+            >
+              {expanded
+                ? "Show featured"
+                : "All projects (" + PROJECTS.length + ")"}{" "}
+              <ArrowUpRight size={18} />
+            </button>
           </div>
-          <p className="text-xs font-mono text-foreground-subtle">
-            Hover to preview · Click any row to inspect architecture
-          </p>
-        </div>
-
-        {/* Interactive Awwwards-Style Index + Sticky 3D Preview Stage */}
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 items-start">
-          {/* Left: Interactive Typographic Rows (7 cols) */}
-          <div className="lg:col-span-7 divide-y divide-border border-y border-border">
-            {PROJECTS.map((proj) => {
-              const isHovered = hoveredId === proj.id;
-              return (
-                <motion.div
-                  key={proj.id}
-                  onMouseEnter={() => setHoveredId(proj.id)}
-                  onFocus={() => setHoveredId(proj.id)}
-                  initial={{ opacity: 0, y: 14 }}
-                  whileInView={{ opacity: 1, y: 0 }}
-                  viewport={{ once: true, amount: "some" }}
-                  transition={{ duration: 0.45 }}
-                  className="relative group"
-                >
-                  {/* Animated left coral accent bar */}
-                  <motion.div
-                    aria-hidden="true"
-                    animate={{ scaleY: isHovered ? 1 : 0, opacity: isHovered ? 1 : 0 }}
-                    transition={{ duration: 0.22 }}
-                    className="absolute left-0 top-2 bottom-2 w-[3px] bg-accent origin-top rounded-full"
-                  />
-
-                  <button
-                    type="button"
-                    onClick={() => setSelectedProject(proj)}
-                    data-cursor="INSPECT"
-                    className="w-full py-5 sm:py-6 pl-4 pr-2 flex items-center justify-between gap-4 text-left cursor-pointer"
-                  >
-                    <div className="flex items-baseline gap-4 sm:gap-6 min-w-0">
-                      <span
-                        className={`text-xs font-mono transition-colors shrink-0 ${
-                          isHovered ? "text-accent font-bold" : "text-foreground-subtle"
-                        }`}
-                      >
-                        {proj.num}
-                      </span>
-
-                      <motion.div
-                        animate={{ x: isHovered ? 10 : 0 }}
-                        transition={{ type: "spring", stiffness: 320, damping: 24 }}
-                        className="min-w-0"
-                      >
-                        <h3
-                          className={`font-display text-2xl sm:text-3xl font-bold tracking-tight transition-colors truncate ${
-                            isHovered ? "text-accent" : "text-foreground"
-                          }`}
-                        >
-                          {proj.title}
-                        </h3>
-                        <span className="text-xs font-mono text-foreground-muted block mt-0.5 truncate">
-                          {proj.role} · {proj.stack}
-                        </span>
-                      </motion.div>
-                    </div>
-
-                    <div className="flex items-center gap-3 shrink-0">
-                      <span className="hidden sm:inline-block text-[11px] font-mono text-foreground-subtle">
-                        {proj.metric}
-                      </span>
-                      <motion.span
-                        animate={{
-                          rotate: isHovered ? 45 : 0,
-                          scale: isHovered ? 1.15 : 1,
-                        }}
-                        transition={{ type: "spring", stiffness: 320, damping: 20 }}
-                        className={`w-9 h-9 rounded-full border flex items-center justify-center transition-colors ${
-                          isHovered
-                            ? "border-accent bg-accent text-white"
-                            : "border-border text-foreground-muted"
-                        }`}
-                      >
-                        <ArrowUpRight className="w-4 h-4" />
-                      </motion.span>
-                    </div>
-                  </button>
-                </motion.div>
-              );
-            })}
-          </div>
-
-          {/* Right: Sticky 3D-Tilt Live Project Spotlight Stage (5 cols) */}
-          <div className="lg:col-span-5 lg:sticky lg:top-16">
-            <TiltCard cursorLabel="OPEN">
-              <div
-                onClick={() => setSelectedProject(activePreview)}
-                className="rounded-3xl border border-border bg-surface p-6 sm:p-7 space-y-6 overflow-hidden cursor-pointer shadow-2xl"
+          <div className="features">
+            {featured.map((project, i) => (
+              <button
+                key={project.id}
+                onClick={() => setSelectedProject(project)}
+                className="project"
               >
-                <AnimatePresence mode="wait">
-                  <motion.div
-                    key={activePreview.id}
-                    initial={{ opacity: 0, y: 12, scale: 0.98 }}
-                    animate={{ opacity: 1, y: 0, scale: 1 }}
-                    exit={{ opacity: 0, y: -12, scale: 0.98 }}
-                    transition={{ duration: 0.25, ease: [0.16, 1, 0.3, 1] }}
-                    className="space-y-5"
-                  >
-                    {/* Atmospheric Visual Banner */}
-                    <div
-                      className={`h-44 rounded-2xl border border-border bg-gradient-to-br ${activePreview.gradient} bg-background p-5 flex flex-col justify-between relative overflow-hidden`}
-                    >
-                      <div className="flex items-center justify-between text-xs font-mono">
-                        <span className="text-accent font-bold">
-                          SPEC // {activePreview.num}
-                        </span>
-                        <span className="text-foreground-muted">
-                          {activePreview.metric}
-                        </span>
-                      </div>
-
-                      <div className="flex items-end justify-between gap-4">
-                        <div>
-                          <span className="text-[11px] font-mono text-foreground-subtle block">
-                            {activePreview.role}
-                          </span>
-                          <span className="font-display text-2xl font-bold text-foreground">
-                            {activePreview.title}
-                          </span>
-                        </div>
-                        <motion.div
-                          animate={{ rotate: [0, 6, -6, 0] }}
-                          transition={{ duration: 4, repeat: Infinity, ease: "easeInOut" }}
-                          className="w-12 h-12 rounded-2xl border border-accent/40 bg-accent/15 flex items-center justify-center text-accent shrink-0"
-                        >
-                          <PreviewIcon className="w-6 h-6" />
-                        </motion.div>
-                      </div>
-                    </div>
-
-                    <p className="text-sm text-foreground-muted leading-relaxed">
-                      {activePreview.summary}
-                    </p>
-
-                    <div className="flex-balance gap-2">
-                      {activePreview.highlights.map((h, i) => (
-                        <motion.span
-                          key={h}
-                          initial={{ opacity: 0, scale: 0.92 }}
-                          animate={{ opacity: 1, scale: 1 }}
-                          transition={{ duration: 0.25, delay: i * 0.04 }}
-                          className="text-[11px] font-mono px-2.5 py-1 rounded-full bg-background border border-border text-foreground-muted"
-                        >
-                          {h}
-                        </motion.span>
-                      ))}
-                    </div>
-
-                    <div className="pt-4 border-t border-border flex items-center justify-between text-xs font-mono">
-                      <span className="text-accent font-semibold">
-                        Click to open full dossier ↗
-                      </span>
-                      <span className="text-foreground-subtle">
-                        {activePreview.stack.split("·")[0].trim()}
-                      </span>
-                    </div>
-                  </motion.div>
-                </AnimatePresence>
-              </div>
-            </TiltCard>
+                <div className="cover">
+                  <Image
+                    src={"/work/" + images[i] + ".jpg"}
+                    alt=""
+                    width={1320}
+                    height={855}
+                    unoptimized
+                  />
+                </div>
+                <div className="project-title">
+                  {project.title} <ArrowUpRight size={21} />
+                </div>
+                <p>{project.role}</p>
+              </button>
+            ))}
+          </div>
+          <div id="more-projects" hidden={!expanded}>
+            {PROJECTS.filter((p) => !featured.includes(p)).map((p) => (
+              <button key={p.id} onClick={() => setSelectedProject(p)}>
+                <p.icon size={22} />
+                <strong>{p.title}</strong>
+                <span>{p.role}</span>
+                <ArrowUpRight size={20} />
+              </button>
+            ))}
           </div>
         </div>
-
         {/* Open-Source GitHub Repo Strip */}
         <div className="pt-10 border-t border-border space-y-6">
           <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
             <div className="space-y-1">
               <span className="text-[11px] font-mono uppercase tracking-[0.2em] text-accent font-semibold block">
-                LIVE REPOSITORY ARCHIVE
+                {offline ? "PROJECT ARCHIVE" : "GITHUB ARCHIVE"}
               </span>
               <h3 className="font-display text-xl sm:text-2xl font-bold text-foreground">
-                All Public Repositories ({repositories.length > 0 ? repositories.length : 10})
+                Public repositories ({loading ? "…" : repositories.length})
               </h3>
             </div>
 
@@ -444,7 +361,11 @@ export default function Projects() {
                     <button
                       key={filter}
                       type="button"
-                      onClick={() => setRepoFilter(filter)}
+                      onClick={() => {
+                        setRepoFilter(filter);
+                        setAllRepos(false);
+                      }}
+                      aria-pressed={active}
                       className={`text-xs px-3 py-1.5 rounded-full border font-mono transition-colors cursor-pointer ${
                         active
                           ? "bg-accent text-white border-accent font-semibold"
@@ -473,7 +394,15 @@ export default function Projects() {
             </div>
           ) : (
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-              {filteredRepos.map((repo) => (
+              {!filteredRepos.length && (
+                <p className="text-foreground-muted">
+                  No matching repositories.{" "}
+                  <a className="underline" href={profile.social.github}>
+                    Visit GitHub
+                  </a>
+                </p>
+              )}
+              {filteredRepos.slice(0, allRepos ? undefined : 6).map((repo) => (
                 <TiltCard key={repo.id} cursorLabel="CODE">
                   <a
                     href={repo.html_url}
@@ -490,25 +419,32 @@ export default function Projects() {
                           </span>
                         </div>
                         <span className="text-[10px] font-mono px-2 py-0.5 rounded-full bg-background border border-border text-foreground-subtle shrink-0">
-                          {profile.projectLanguages[repo.name] || repo.language || "Code"}
+                          {profile.projectLanguages[repo.name] ||
+                            repo.language ||
+                            "Code"}
                         </span>
                       </div>
 
                       <p className="text-xs text-foreground-muted leading-relaxed line-clamp-2">
-                        {repo.description || "Public software repository by Raj Aryan."}
+                        {repo.description ||
+                          "Public software repository by Raj Aryan."}
                       </p>
                     </div>
 
                     <div className="pt-2.5 border-t border-border/70 flex items-center justify-between text-xs font-mono text-foreground-subtle">
                       <div className="flex items-center gap-3">
-                        <span className="inline-flex items-center gap-1">
-                          <Star className="w-3.5 h-3.5 text-accent" />
-                          <span>{repo.stargazers_count}</span>
-                        </span>
-                        <span className="inline-flex items-center gap-1">
-                          <GitFork className="w-3.5 h-3.5" />
-                          <span>{repo.forks_count}</span>
-                        </span>
+                        {!offline && (
+                          <>
+                            <span className="inline-flex items-center gap-1">
+                              <Star className="w-3.5 h-3.5 text-accent" />
+                              <span>{repo.stargazers_count}</span>
+                            </span>
+                            <span className="inline-flex items-center gap-1">
+                              <GitFork className="w-3.5 h-3.5" />
+                              <span>{repo.forks_count}</span>
+                            </span>
+                          </>
+                        )}
                       </div>
 
                       <span className="inline-flex items-center gap-1 text-foreground-muted group-hover:text-accent transition-colors">
@@ -520,6 +456,17 @@ export default function Projects() {
                 </TiltCard>
               ))}
             </div>
+          )}
+          {filteredRepos.length > 6 && (
+            <button
+              className="sub-link text-sm font-bold"
+              aria-expanded={allRepos}
+              onClick={() => setAllRepos(!allRepos)}
+            >
+              {allRepos
+                ? "Show fewer repositories"
+                : "Show all " + filteredRepos.length + " repositories"}
+            </button>
           )}
         </div>
       </div>
@@ -535,7 +482,7 @@ export default function Projects() {
           <div className="space-y-6">
             <div className="space-y-2 pr-10 border-b border-border pb-4">
               <div className="flex items-center gap-2 text-xs font-mono text-accent">
-                <span>SPEC // {selectedProject.num}</span>
+                <span>Project {selectedProject.num}</span>
                 <span>·</span>
                 <span>{selectedProject.role}</span>
               </div>
@@ -546,7 +493,7 @@ export default function Projects() {
                 {selectedProject.title}
               </h1>
               <p className="text-xs font-mono text-foreground-subtle">
-                {selectedProject.stack} · {selectedProject.metric}
+                {selectedProject.stack}
               </p>
             </div>
 

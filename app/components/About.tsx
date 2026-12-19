@@ -3,7 +3,7 @@
 import { profile } from "@/data/profile";
 import { GraduationCap, BookOpen } from "lucide-react";
 import { motion } from "framer-motion";
-import { CountUp, RevealLine, TiltCard } from "./MotionPrimitives";
+import { RevealLine, TiltCard } from "./MotionPrimitives";
 
 export default function About() {
   return (
@@ -12,42 +12,6 @@ export default function About() {
       className="py-20 md:py-28 max-w-6xl mx-auto px-5 sm:px-8 border-b border-border"
     >
       <div className="space-y-16">
-        {/* Animated Metrics Band */}
-        <div className="grid grid-cols-2 lg:grid-cols-4 gap-6 border-y border-border py-8">
-          <div className="space-y-1">
-            <span className="font-display text-4xl sm:text-5xl font-bold text-foreground">
-              <CountUp target={15} suffix="+" />
-            </span>
-            <span className="text-xs font-mono text-foreground-subtle block uppercase tracking-wider">
-              Public Repositories
-            </span>
-          </div>
-          <div className="space-y-1">
-            <span className="font-display text-4xl sm:text-5xl font-bold text-accent">
-              <CountUp target={45} suffix="+" />
-            </span>
-            <span className="text-xs font-mono text-foreground-subtle block uppercase tracking-wider">
-              GitHub Stars
-            </span>
-          </div>
-          <div className="space-y-1">
-            <span className="font-display text-4xl sm:text-5xl font-bold text-foreground">
-              <CountUp target={8} />
-            </span>
-            <span className="text-xs font-mono text-foreground-subtle block uppercase tracking-wider">
-              Flagship Systems
-            </span>
-          </div>
-          <div className="space-y-1">
-            <span className="font-display text-4xl sm:text-5xl font-bold text-accent-pine">
-              <CountUp target={30} prefix="<" suffix="ms" />
-            </span>
-            <span className="text-xs font-mono text-foreground-subtle block uppercase tracking-wider">
-              YOLOv8 Inference
-            </span>
-          </div>
-        </div>
-
         {/* Narrative + 3D Tilt Education Card */}
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 items-start">
           <div className="lg:col-span-5 space-y-5">

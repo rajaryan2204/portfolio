@@ -232,7 +232,7 @@ export async function saveContactMessage(msg: { name: string; email: string; sub
       console.error("Neon contact save error:", e);
     }
   }
-  return { id, ...msg, createdAt: new Date().toISOString() };
+  return null;
 }
 
 export async function fetchContactMessages(): Promise<ContactMessage[]> {

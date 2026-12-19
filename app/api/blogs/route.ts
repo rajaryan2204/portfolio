@@ -1,8 +1,6 @@
-import { NextResponse } from "next/server";
+import { ownerOnly } from "@/lib/owner";
+import { NextRequest, NextResponse } from "next/server";
 import { fetchBlogs, saveBlog, deleteBlog, BlogPost } from "@/lib/db";
-
-const RAJ_EMAIL = "raj.aryan9242@gmail.com";
-const ADMIN_PASSCODE = "Akshat2945*";
 
 export async function GET() {
   try {
@@ -16,23 +14,12 @@ export async function GET() {
   }
 }
 
-export async function POST(req: Request) {
+export async function POST(req: NextRequest) {
+  const denied = await ownerOnly(req);
+  if (denied) return denied;
   try {
     const body = await req.json();
-    const { title, excerpt, content, tags, readTime, authorEmail, adminPasscode } = body;
-
-    // Security Gate: Only raj.aryan9242@gmail.com or valid admin passcode
-    const isAuthorized =
-      (authorEmail && authorEmail.toLowerCase() === RAJ_EMAIL.toLowerCase()) ||
-      (adminPasscode && (adminPasscode === ADMIN_PASSCODE || adminPasscode === "akshat2945*"));
-
-    if (!isAuthorized) {
-      return NextResponse.json(
-        { success: false, error: "Unauthorized. Only Raj Aryan (raj.aryan9242@gmail.com) can publish blog posts." },
-        { status: 403 }
-      );
-    }
-
+    const {title, excerpt, content, tags, readTime} = body;
     if (!title || !content) {
       return NextResponse.json(
         { success: false, error: "Title and content are required." },
@@ -67,25 +54,12 @@ export async function POST(req: Request) {
   }
 }
 
-export async function DELETE(req: Request) {
+export async function DELETE(req: NextRequest) {
+  const denied = await ownerOnly(req);
+  if (denied) return denied;
   try {
     const { searchParams } = new URL(req.url);
     const id = searchParams.get("id");
-    const authorEmail = searchParams.get("authorEmail");
-    const adminPasscode = searchParams.get("adminPasscode");
-
-    // Security Gate
-    const isAuthorized =
-      (authorEmail && authorEmail.toLowerCase() === RAJ_EMAIL.toLowerCase()) ||
-      (adminPasscode && (adminPasscode === ADMIN_PASSCODE || adminPasscode === "akshat2945*"));
-
-    if (!isAuthorized) {
-      return NextResponse.json(
-        { success: false, error: "Unauthorized to delete." },
-        { status: 403 }
-      );
-    }
-
     if (!id) {
       return NextResponse.json(
         { success: false, error: "Blog ID is required" },

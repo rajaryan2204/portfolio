@@ -173,8 +173,9 @@ export async function GET() {
   }
 
   try {
-    const url = `https://api.github.com/users/${USERNAME}/repos?per_page=100&sort=updated&type=all`;
+    const url = `https://api.github.com/users/${USERNAME}/repos?per_page=100&sort=updated&type=owner`;
     const res = await fetch(url, {
+      next: {revalidate:600},
       headers: {
         Accept: "application/vnd.github.v3+json",
         "User-Agent": "Raj-Aryan-Portfolio-NextJS",
@@ -203,32 +204,9 @@ export async function GET() {
           homepage: repo.homepage || null,
         }));
 
-        // Merge live repos with curated repos (filling in descriptions/homepages if missing)
-        const mergedMap = new Map<string, GitHubRepository>();
-        
-        // Start with curated as base
-        CURATED_REPOSITORIES.forEach((c) => mergedMap.set(c.name.toLowerCase(), c));
-
-        // Override/add with live stats
-        liveRepos.forEach((l) => {
-          const key = l.name.toLowerCase();
-          const existing = mergedMap.get(key);
-          if (existing) {
-            mergedMap.set(key, {
-              ...existing,
-              stargazers_count: Math.max(existing.stargazers_count, l.stargazers_count),
-              forks_count: Math.max(existing.forks_count, l.forks_count),
-              updated_at: l.updated_at,
-              formattedDate: l.formattedDate,
-              html_url: l.html_url,
-              description: existing.description || l.description,
-            });
-          } else {
-            mergedMap.set(key, l);
-          }
-        });
-
-        cachedRepos = Array.from(mergedMap.values());
+        cachedRepos = liveRepos.map(repo => ({
+          ...repo, description: repo.description || CURATED_REPOSITORIES.find(item=>item.name === repo.name)?.description || null
+        }));
         lastFetchedAt = now;
 
         return NextResponse.json({
