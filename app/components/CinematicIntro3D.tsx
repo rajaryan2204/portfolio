@@ -3,6 +3,7 @@ import { chime } from "./Sound";
 
 import { useEffect, useRef } from "react";
 import * as THREE from "three";
+import { warmStudio } from "./studioWarmup";
 import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js";
 import { RoomEnvironment } from "three/examples/jsm/environments/RoomEnvironment.js";
 import { gsap } from "gsap";
@@ -167,24 +168,26 @@ export default function CinematicIntro3D({ finish }: { finish: () => void }) {
     scene.add(amber);
 
     // Dynamic OLED Monitor CanvasTexture: types code -> pointer moves & clicks ▶ RUN -> launches portfolio
+    // Bake the monitor once. Each row is one 1024x400 editor state.
+    // The final 48px strip holds the pointer sprite.
     const screenCanvas = document.createElement("canvas");
-    screenCanvas.width = 1024;
-    screenCanvas.height = 400;
+    const w = 1024,
+      h = 400;
+    screenCanvas.width = w;
+    screenCanvas.height = 2048;
     const sctx = screenCanvas.getContext("2d");
     const screenTexture = new THREE.CanvasTexture(screenCanvas);
     screenTexture.colorSpace = THREE.SRGBColorSpace;
-
-    const drawMonitorFrame = (
-      typedChars: number,
-      showCursor: boolean,
-      moveT: number,
-      runClicked: boolean,
-      zoomProgress: number,
-    ) => {
+    const caretPositions = [new THREE.Vector2(96, 132)];
+    const drawPanel = (panel: number) => {
       if (!sctx) return;
-      const w = screenCanvas.width;
-      const h = screenCanvas.height;
-
+      const runClicked = panel === 3;
+      const isHoveringBtn = panel === 2;
+      sctx.save();
+      sctx.translate(0, panel * h);
+      sctx.beginPath();
+      sctx.rect(0, 0, w, h);
+      sctx.clip();
       const bgGrad = sctx.createRadialGradient(
         w * 0.5,
         h * 0.45,
@@ -242,7 +245,6 @@ export default function CinematicIntro3D({ finish }: { finish: () => void }) {
       const btnY = 10;
       const btnW = 166;
       const btnH = 38;
-      const isHoveringBtn = moveT > 0.75;
 
       sctx.save();
       if (runClicked) {
@@ -276,32 +278,25 @@ export default function CinematicIntro3D({ finish }: { finish: () => void }) {
       // Live syntax-highlighted typed code lines
       sctx.textAlign = "left";
       sctx.font = "600 28px ui-monospace, SFMono-Regular, Menlo, monospace";
-      let remaining = typedChars;
-      let caretLine = 0;
-      let caretX = 96;
-
-      INTRO_CODE_LINES.forEach((line, rowIdx) => {
-        const y = 132 + rowIdx * 62;
+      INTRO_CODE_LINES.forEach((line, row) => {
+        const y = 132 + row * 62;
         sctx.fillStyle = "rgba(244, 241, 234, 0.3)";
-        sctx.fillText(`0${rowIdx + 1}`, 34, y);
-
+        sctx.fillText("0" + (row + 1), 34, y);
+        if (panel === 0) return;
         let x = 96;
         for (const tok of line) {
-          if (remaining <= 0) break;
-          const visiblePart = tok.text.slice(0, remaining);
-          remaining -= visiblePart.length;
           sctx.fillStyle = tok.color;
-          sctx.fillText(visiblePart, x, y);
-          x += sctx.measureText(visiblePart).width;
-          caretLine = rowIdx;
-          caretX = x;
+          sctx.fillText(tok.text, x, y);
+          const width = sctx.measureText(tok.text).width;
+          if (panel === 1) {
+            for (let i = 1; i <= tok.text.length; i++)
+              caretPositions.push(
+                new THREE.Vector2(x + (width * i) / tok.text.length, y),
+              );
+          }
+          x += width;
         }
       });
-
-      if (showCursor && moveT === 0 && !runClicked) {
-        sctx.fillStyle = "#FF5226";
-        sctx.fillRect(caretX + 6, 132 + caretLine * 62 - 26, 6, 34);
-      }
 
       // Bottom status bar
       sctx.font = "600 18px ui-monospace, SFMono-Regular, Menlo, monospace";
@@ -312,7 +307,7 @@ export default function CinematicIntro3D({ finish }: { finish: () => void }) {
           34,
           h - 34,
         );
-      } else if (moveT > 0) {
+      } else if (panel === 2) {
         sctx.fillStyle = "#FF5226";
         sctx.fillText("→ EXECUTING studio.launch() ...", 34, h - 34);
       } else {
@@ -320,49 +315,16 @@ export default function CinematicIntro3D({ finish }: { finish: () => void }) {
         sctx.fillText("TYPING SOURCE CODE...", 34, h - 34);
       }
 
-      // On-screen pointer cursor sliding onto ▶ RUN and clicking
-      if (moveT > 0) {
-        const startX = caretX + 20;
-        const startY = 132 + caretLine * 62;
-        const targetX = btnX + btnW * 0.52;
-        const targetY = btnY + btnH * 0.55;
-        const easeMove = 1 - Math.pow(1 - moveT, 3);
-        const px = startX + (targetX - startX) * easeMove;
-        const py = startY + (targetY - startY) * easeMove;
-
-        if (runClicked) {
-          sctx.strokeStyle = "#FF5226";
-          sctx.lineWidth = 3;
-          sctx.beginPath();
-          sctx.arc(targetX, targetY, 24, 0, Math.PI * 2);
-          sctx.stroke();
-        }
-
-        sctx.save();
-        sctx.translate(px, py);
-        sctx.fillStyle = "#FF5226";
-        sctx.strokeStyle = "#07080A";
-        sctx.lineWidth = 2.5;
+      if (runClicked) {
+        sctx.strokeStyle = "#FF5226";
+        sctx.lineWidth = 3;
         sctx.beginPath();
-        sctx.moveTo(0, 0);
-        sctx.lineTo(22, 13);
-        sctx.lineTo(12, 16);
-        sctx.lineTo(8, 26);
-        sctx.closePath();
-        sctx.fill();
+        sctx.arc(btnX + btnW * 0.52, btnY + btnH * 0.55, 24, 0, Math.PI * 2);
         sctx.stroke();
-        sctx.restore();
       }
-
-      if (zoomProgress > 0.04) {
-        sctx.save();
-        sctx.globalAlpha = Math.min(1, (zoomProgress - 0.04) * 4);
+      if (panel === 4) {
         sctx.fillStyle = "#0b0c10";
         sctx.fillRect(0, 0, w, h);
-        const markScale = Math.min(1, camera.aspect * 1.43);
-        sctx.translate(w / 2, h / 2);
-        sctx.scale(markScale, markScale);
-        sctx.translate(-w / 2, -h / 2);
         sctx.font = "italic 900 92px Arial";
         sctx.textAlign = "center";
         sctx.fillStyle = "#fffaf3";
@@ -371,12 +333,35 @@ export default function CinematicIntro3D({ finish }: { finish: () => void }) {
         sctx.beginPath();
         sctx.arc(w / 2 + 67, h / 2 + 24, 9, 0, Math.PI * 2);
         sctx.fill();
-        sctx.restore();
       }
-      screenTexture.needsUpdate = true;
+      sctx.restore();
     };
-
-    drawMonitorFrame(0, true, 0, false, 0);
+    for (let panel = 0; panel < 5; panel++) drawPanel(panel);
+    if (sctx) {
+      sctx.save();
+      sctx.translate(6, 2006);
+      sctx.fillStyle = "#FF5226";
+      sctx.strokeStyle = "#07080A";
+      sctx.lineWidth = 2.5;
+      sctx.beginPath();
+      sctx.moveTo(0, 0);
+      sctx.lineTo(22, 13);
+      sctx.lineTo(12, 16);
+      sctx.lineTo(8, 26);
+      sctx.closePath();
+      sctx.fill();
+      sctx.stroke();
+      sctx.restore();
+    }
+    const monitor = {
+      atlas: { value: screenTexture },
+      caret: { value: caretPositions[0] },
+      blink: { value: false },
+      pointer: { value: new THREE.Vector2() },
+      phase: { value: 0 },
+      fade: { value: 0 },
+      markScale: { value: 1 },
+    };
 
     // 3D click ripple ring above SculptedMouse when clicking Run
     const clickRingGeo = new THREE.RingGeometry(0.055, 0.082, 36);
@@ -606,9 +591,43 @@ export default function CinematicIntro3D({ finish }: { finish: () => void }) {
           screenNormal.set(0, 0, 1).applyQuaternion(screenQuat).normalize();
 
           const planeGeo = new THREE.PlaneGeometry(1.26, 0.48);
-          const planeMat = new THREE.MeshBasicMaterial({
-            map: screenTexture,
+          const planeMat = new THREE.ShaderMaterial({
+            uniforms: monitor,
             toneMapped: false,
+            vertexShader: `
+              varying vec2 vUv;
+              void main(){
+                vUv=uv;
+                gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);
+              }`,
+            fragmentShader: `
+              varying vec2 vUv;
+              uniform sampler2D atlas;
+              uniform vec2 caret, pointer;
+              uniform bool blink;
+              uniform float phase, fade, markScale;
+              vec2 coord(vec2 p){
+                return vec2(p.x/1024.,1.-p.y/2048.);
+              }
+              void main(){
+                vec2 p=vec2(vUv.x,1.-vUv.y)*vec2(1024.,400.);
+                // Fetch both fixed UVs before masking, keeping mip derivatives continuous.
+                vec3 base=texture2D(atlas,coord(p)).rgb;
+                vec3 code=texture2D(atlas,coord(p+vec2(0.,400.*max(1.,phase)))).rgb;
+                vec2 d=p-caret;
+                bool hidden=d.y>22. || (d.y > -36. && d.x>=0.);
+                vec3 color=phase==0. && hidden ? base : code;
+                if(blink && d.x>6. && d.x<12. && d.y > -26. && d.y<8.)
+                  color=vec3(1.,.085,.019);
+                vec2 sprite=p-pointer+6.;
+                vec4 arrow=texture2D(atlas,coord(vec2(0.,2000.)+clamp(sprite,vec2(1.),vec2(37.))));
+                if(phase>0. && all(greaterThan(sprite,vec2(0.))) && all(lessThan(sprite,vec2(38.))))
+                  color=mix(color,arrow.rgb,arrow.a);
+                vec2 logo=clamp((p-vec2(512.,200.))/markScale+vec2(512.,200.),vec2(16.),vec2(1008.,384.));
+                vec3 brand=texture2D(atlas,coord(logo+vec2(0.,1600.))).rgb;
+                gl_FragColor=vec4(mix(color,brand,fade),1.);
+                #include <colorspace_fragment>
+              }`,
           });
           const overlayPlane = new THREE.Mesh(planeGeo, planeMat);
           overlayPlane.position.set(0, 0, 0.013);
@@ -620,7 +639,7 @@ export default function CinematicIntro3D({ finish }: { finish: () => void }) {
         // compiles the screen and character materials mid camera move.
         camera.position.copy(camPosB);
         camera.lookAt(camLookB);
-        renderer.render(scene, camera);
+        warmStudio(renderer, scene, camera);
         readyToAnimate = true;
         timeline.play();
       },
@@ -648,7 +667,7 @@ export default function CinematicIntro3D({ finish }: { finish: () => void }) {
     let elapsed = 0;
     let lastTime = performance.now();
     let lastTypedCount = 0;
-    let lastMonitorFrame = -1;
+
     let leftStrike = 0;
     let rightStrike = 0;
     let rafId = 0;
@@ -799,17 +818,26 @@ export default function CinematicIntro3D({ finish }: { finish: () => void }) {
 
       const zoomEase = shot.zoom;
       const cursorBlink = Math.floor(elapsed * 3.5) % 2 === 0;
-      // Upload only changing screen content. The camera still moves every frame.
-      const monitorFrame =
-        zoomEase >= 0.29
-          ? -2
+      const caret = caretPositions[typedCount] ?? caretPositions[0];
+      monitor.caret.value = caret;
+      monitor.blink.value = cursorBlink && moveT === 0;
+      monitor.phase.value = runClicked
+        ? 3
+        : moveT > 0.75
+          ? 2
           : moveT > 0
-            ? Math.floor(elapsed * 30)
-            : -3 - typedCount * 2 - Number(cursorBlink);
-      if (lastMonitorFrame !== monitorFrame) {
-        drawMonitorFrame(typedCount, cursorBlink, moveT, runClicked, zoomEase);
-        lastMonitorFrame = monitorFrame;
-      }
+            ? 1
+            : 0;
+      const moveEase = 1 - (1 - moveT) ** 3;
+      monitor.pointer.value.set(
+        THREE.MathUtils.lerp(caret.x + 20, w - 196 + 166 * 0.52, moveEase),
+        THREE.MathUtils.lerp(caret.y, 10 + 38 * 0.55, moveEase),
+      );
+      monitor.fade.value = THREE.MathUtils.clamp((zoomEase - 0.04) * 4, 0, 1);
+      monitor.markScale.value = Math.max(
+        0.1,
+        Math.min(1, camera.aspect * 1.43),
+      );
 
       const portrait = Math.max(0, 1 - camera.aspect);
       camPosB.set(
