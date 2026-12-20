@@ -91,9 +91,16 @@ export default function Opening() {
       if (e.key === "Escape") finish();
     };
     window.addEventListener("keydown", cancel);
+    // Background Safari tabs may suspend RAF while the fallback timer advances.
+    // Dismiss a running intro on tab switch, keeping Replay available on return.
+    const onHidden = () => {
+      if (document.hidden) finish();
+    };
+    document.addEventListener("visibilitychange", onHidden);
     const timeout = setTimeout(finish, 10500);
     return () => {
       clearTimeout(timeout);
+      document.removeEventListener("visibilitychange", onHidden);
       window.removeEventListener("keydown", cancel);
       document.documentElement.classList.remove("in-film");
       root.removeAttribute("inert");

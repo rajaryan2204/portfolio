@@ -1318,6 +1318,7 @@ dialog:has(.guide) {
   opacity: 1;
 }
 .opening button.sound {
+  justify-content: center;
   top: 5%;
   right: 5%;
   width: 44px;
