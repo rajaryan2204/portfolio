@@ -485,7 +485,6 @@ export default function HeroStudio3D() {
     let handLBaseRotX = 0;
     let handRBaseRotX = 0;
     let mouseBaseY = 0;
-    let introProgress = prefersReducedMotion ? 1 : 0;
 
     const typingKeys: KeyPulse[] = [];
 
@@ -674,6 +673,7 @@ export default function HeroStudio3D() {
       const now = performance.now(),
         dt = Math.min((now - last) / 1000, 0.14);
       last = now;
+      if (document.documentElement.classList.contains("in-film")) return;
       if (!ready || !visible || document.hidden || (c.paused && !c.dirty))
         return;
       c.dirty = false;
@@ -682,11 +682,6 @@ export default function HeroStudio3D() {
         cycleTime = 4.45;
         c.run = false;
       }
-      introProgress =
-        c.view !== "Studio" || c.paused
-          ? 1
-          : Math.min(1, introProgress + dt / 2.25);
-      const opening = (1 - introProgress) ** 3;
       const blend = c.paused || !drawn ? 1 : 1 - Math.exp(-6 * dt);
       pointer.curX += (pointer.targetX - pointer.curX) * blend;
       pointer.curY += (pointer.targetY - pointer.curY) * blend;
@@ -696,16 +691,15 @@ export default function HeroStudio3D() {
         c.paused || prefersReducedMotion
           ? 0
           : Math.sin(elapsed * 0.54) * 0.095 + pointer.curX * 0.19;
-      const azimuth =
-        Math.atan2(baseCam.z, baseCam.x) + angle + drift + opening * 0.66;
-      const radius = Math.hypot(baseCam.x, baseCam.z) * (1 - opening * 0.52);
+      const azimuth = Math.atan2(baseCam.z, baseCam.x) + angle + drift;
+      const radius = Math.hypot(baseCam.x, baseCam.z);
       destination.set(
         Math.cos(azimuth) * radius,
-        baseCam.y - pointer.curY * 0.21 - opening * 0.62,
+        baseCam.y - pointer.curY * 0.21,
         Math.sin(azimuth) * radius,
       );
       focus.copy(target);
-      focus.y += opening * 0.34;
+
       if (c.view === "Screen") {
         destination.set(0.48 + drift * 0.18, 0.81, 1.52);
         focus.set(0.12, 0.54, -0.38);

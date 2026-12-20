@@ -1,3 +1,4 @@
+import Opening from "./components/Opening";
 import Navbar from "./components/Navbar";
 import Hero from "./components/Hero";
 import Projects from "./components/Projects";
@@ -12,21 +13,29 @@ import Footer from "./components/Footer";
 
 export default function Home() {
   return (
-    <div className="min-h-dvh flex flex-col bg-background text-foreground">
-      <a href="#hero" className="skip-link">Skip to content</a>
-      <Navbar />
-      <main className="flex-grow">
-        <Hero />
-        <Projects />
-        <About />
-        <Currently />
-        <Skills />
-        <Certifications />
-        <Journey />
-        <GithubActivity />
-        <Contact />
-      </main>
-      <Footer />
-    </div>
+    <>
+      <Opening />
+      <div
+        id="portfolio-page"
+        className="min-h-dvh flex flex-col bg-background text-foreground"
+      >
+        <a href="#hero" className="skip-link">
+          Skip to content
+        </a>
+        <Navbar />
+        <main className="flex-grow">
+          <Hero />
+          <Projects />
+          <About />
+          <Currently />
+          <Skills />
+          <Certifications />
+          <Journey />
+          <GithubActivity />
+          <Contact />
+        </main>
+        <Footer />
+      </div>
+    </>
   );
 }
