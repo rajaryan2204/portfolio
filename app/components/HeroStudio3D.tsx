@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import * as THREE from "three";
+import { warmStudio } from "./studioWarmup";
 import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js";
 import { RoomEnvironment } from "three/examples/jsm/environments/RoomEnvironment.js";
 import {
@@ -592,8 +593,8 @@ export default function HeroStudio3D() {
 
         modelPivot.add(gltf.scene);
         // Pay first-draw shader costs under the opening cover, not at reveal.
+        warmStudio(renderer, scene, camera);
         if (document.documentElement.classList.contains("in-film")) {
-          renderer.render(scene, camera);
           drawn = true;
           setLoaded(true);
         }
