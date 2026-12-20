@@ -46,6 +46,11 @@ export default function Guide({ closeMenu }: { closeMenu: () => void }) {
     if (!query) return;
     if (input.current) input.current.value = "";
     const key = query.toLowerCase();
+    if (!chat && key === "orbit") {
+      setOpen(false);
+      requestAnimationFrame(() => window.dispatchEvent(new Event("raj-orbit")));
+      return;
+    }
     if (!chat && key === "exit") {
       setOpen(false);
       return;

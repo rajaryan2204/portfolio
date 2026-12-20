@@ -1291,3 +1291,356 @@ dialog:has(.guide) {
     transform: none;
   }
 }
+.magnetic-ring {
+  position: fixed;
+  z-index: 500;
+  pointer-events: none;
+  top: 0;
+  left: 0;
+  will-change: transform;
+  transition: transform 0.085s ease-out;
+}
+.magnetic-ring:before {
+  content: "";
+  position: absolute;
+  width: 28px;
+  height: 28px;
+  border-radius: 100%;
+  border: 1px solid var(--orange);
+  opacity: 0.68;
+  transform: translate(-50%, -50%);
+  transition: 0.18s;
+}
+.magnetic-ring.pull:before {
+  width: 46px;
+  height: 46px;
+  background: #fe632117;
+  opacity: 1;
+}
+.opening button.sound {
+  top: 5%;
+  right: 5%;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  bottom: auto;
+}
+.sound[aria-pressed="true"] {
+  color: var(--accent);
+}
+.universe {
+  display: grid;
+  grid-template-columns: 64% 36%;
+  align-items: center;
+  overflow: hidden;
+  border-radius: 26px;
+  color: #faf9ff;
+  background: linear-gradient(110deg, #080912, #151424);
+  border: 1px solid #333345;
+  isolation: isolate;
+}
+.sky {
+  position: relative;
+  isolation: isolate;
+  aspect-ratio: 1.38;
+  background:
+    radial-gradient(ellipse at 50% 46%, #ff631e32, transparent 47%),
+    radial-gradient(ellipse at 23% 65%, #5144d530, transparent 66%);
+  touch-action: pan-y pinch-zoom;
+  user-select: none;
+  cursor: grab;
+}
+.sky:active {
+  cursor: grabbing;
+}
+.sky canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+.planet,
+.star {
+  position: absolute;
+  left: 0;
+  top: 0;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  width: clamp(44px, 4.1vw, 66px);
+  aspect-ratio: 1;
+}
+.planet {
+  background: radial-gradient(circle at 32% 18%, #363952, #131421 68%);
+  border: 1px solid #8989b67a;
+  box-shadow:
+    inset 0 2px 4px #ffffff18,
+    0 6px 14px #05061590;
+  color: #f5f1ff;
+}
+.planet span {
+  font: 500 11px var(--font-mono);
+  position: absolute;
+  top: calc(100% + 5px);
+  text-shadow: 0 1px 4px black;
+}
+.planet:is([aria-pressed="true"], :hover, :focus-visible) {
+  border-color: #ff996f;
+  box-shadow:
+    0 0 0 4px #ff763528,
+    0 0 28px #f9682588;
+  color: #ffb99c;
+}
+.star {
+  left: 50%;
+  top: 46.5%;
+  transform: translate(-50%, -50%);
+  width: 13%;
+  min-width: 43px;
+  background: radial-gradient(
+    circle at 37% 32%,
+    #fffbe9,
+    #ffca73 39%,
+    #f85a13 72%,
+    #ffdb88
+  );
+  box-shadow:
+    0 0 5px #fffac3,
+    0 0 25px #ff7414,
+    0 0 66px #fa540b99,
+    inset 0 0 10px white;
+}
+.star:after {
+  content: "";
+  width: 165%;
+  height: 26%;
+  position: absolute;
+  border: 2px solid #ffedbb99;
+  border-top-color: transparent;
+  border-radius: 100%;
+  transform: rotate(-24deg);
+}
+.nova .star {
+  filter: hue-rotate(165deg);
+}
+.nova .sky {
+  background: radial-gradient(ellipse at center, #15798777, transparent 65%);
+}
+.sky-tools {
+  position: absolute;
+  bottom: 12px;
+  left: 4%;
+  right: 3%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  color: #bcbcd0;
+  font: 11px var(--font-mono);
+  pointer-events: none;
+}
+.sky-tools button,
+.telemetry div button {
+  pointer-events: auto;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  border: 1px solid #ffffff3b;
+  width: 42px;
+  height: 42px;
+  color: #fff;
+}
+.telemetry {
+  padding: 8% 10% 8% 4%;
+}
+.telemetry div,
+.read-card {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+.telemetry small,
+.orbit-game small {
+  font: 500 12px var(--font-mono);
+  color: #ff996e;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+.telemetry h3,
+.orbit-game h2 {
+  font: 700 clamp(29px, 3.2vw, 53px)/1.04 var(--font-display);
+  letter-spacing: -0.055em;
+  margin: 26px 0 10px;
+}
+.telemetry p,
+.orbit-game p {
+  color: #bfbfd2;
+  font-size: 15px;
+  line-height: 1.6;
+  margin: 6px 0 22px;
+}
+.read-card {
+  background: #fff8f4;
+  color: #161320;
+  padding: 13px 17px;
+  border-radius: 12px;
+  font-size: 14px;
+  font-weight: 700;
+}
+.read-card:hover,
+.orbit-game .read-card {
+  background: #ff7541;
+}
+.orbit-game p {
+  color: var(--foreground-muted);
+}
+.orbit-game small {
+  color: var(--accent);
+}
+dialog:has(.orbit-game) {
+  max-width: min(94vw, 440px);
+}
+.game-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+  width: min(100%, 46dvh);
+  margin: auto;
+}
+.game-grid button {
+  aspect-ratio: 1;
+  display: grid;
+  place-items: center;
+  border-radius: 14px;
+  border: 1px solid var(--border);
+  font: 500 13px var(--font-mono);
+  touch-action: manipulation;
+}
+.game-grid button:has(svg) {
+  color: #151120;
+  background: #ff9866;
+  box-shadow: 0 0 24px #ff632355;
+}
+@media (max-width: 1100px) {
+  .mast-actions {
+    gap: 4px;
+  }
+  .telemetry {
+    padding-right: 6%;
+  }
+  .planet span {
+    display: none;
+  }
+}
+@media (max-width: 940px) {
+  .universe {
+    display: block;
+  }
+  .sky {
+    width: min(100%, 610px);
+    margin: auto;
+    aspect-ratio: 1.18;
+  }
+  .telemetry {
+    padding: 24px;
+    border-top: 1px solid #ffffff22;
+  }
+  .telemetry div {
+    float: right;
+    gap: 8px;
+  }
+  .telemetry h3 {
+    font-size: 26px;
+    margin: 4px 0 10px;
+  }
+  .telemetry p {
+    margin-bottom: 12px;
+    font-size: 14px;
+  }
+  .telemetry div small {
+    display: none;
+  }
+  .mast-actions {
+    gap: 0;
+  }
+  .mast-actions .icon-control {
+    width: 38px;
+  }
+  .sky-tools {
+    bottom: 4px;
+    font-size: 10px;
+  }
+}
+@media (max-width: 520px) {
+  .sky {
+    aspect-ratio: 0.92;
+  }
+  .planet svg {
+    width: 22px;
+    height: 22px;
+  }
+  .telemetry {
+    padding: 18px;
+  }
+  .telemetry h3 {
+    max-width: 65%;
+    font-size: 23px;
+  }
+  .sky-tools button {
+    width: 38px;
+    height: 38px;
+  }
+}
+@media (max-width: 380px) {
+  .mast-actions .resume-btn {
+    font-size: 12px;
+    padding: 0 8px;
+  }
+  .mast-actions .resume-btn svg {
+    display: none;
+  }
+  .mast-actions .icon-control {
+    width: 36px;
+  }
+}
+@media (max-width: 335px) {
+  .mast-row {
+    width: 96%;
+  }
+  .mast-actions .icon-control,
+  .ask-trigger {
+    width: 33px;
+  }
+}
+@media (prefers-reduced-motion: reduce), (pointer: coarse) {
+  .magnetic-ring {
+    display: none;
+  }
+}
+@media (max-width: 760px) {
+  #skills {
+    padding-block: 36px;
+  }
+  #skills .universe {
+    margin-top: 22px;
+  }
+  .sky-tools button {
+    width: 42px;
+    height: 42px;
+  }
+  .telemetry div button {
+    width: 44px;
+    height: 44px;
+  }
+  .sky .planet {
+    width: 46px;
+  }
+  .sky .star {
+    touch-action: manipulation;
+  }
+}
+@media (max-width: 350px) {
+  .sky .planet {
+    width: 43px;
+  }
+}

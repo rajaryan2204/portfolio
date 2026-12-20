@@ -1,4 +1,5 @@
 "use client";
+import Sound from "./Sound";
 import dynamic from "next/dynamic";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { gsap } from "gsap";
@@ -127,6 +128,7 @@ export default function Opening() {
       <div className="film-index" aria-hidden="true">
         <i /> <span id="shot-label">01 &nbsp; / &nbsp; ASSEMBLE</span>
       </div>
+      <Sound intro />
       <button ref={skip} onClick={finish}>
         Skip intro <FastForward size={15} />
       </button>

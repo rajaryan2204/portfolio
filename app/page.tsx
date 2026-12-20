@@ -1,3 +1,5 @@
+import CustomCursor from "./components/CustomCursor";
+import OrbitGame from "./components/OrbitGame";
 import Opening from "./components/Opening";
 import Navbar from "./components/Navbar";
 import Hero from "./components/Hero";
@@ -23,6 +25,8 @@ export default function Home() {
           Skip to content
         </a>
         <Navbar />
+        <CustomCursor />
+        <OrbitGame />
         <main className="flex-grow">
           <Hero />
           <Projects />
