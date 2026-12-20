@@ -591,6 +591,12 @@ export default function HeroStudio3D() {
         if (mouseObj) mouseBaseY = mouseObj.position.y;
 
         modelPivot.add(gltf.scene);
+        // Pay first-draw shader costs under the opening cover, not at reveal.
+        if (document.documentElement.classList.contains("in-film")) {
+          renderer.render(scene, camera);
+          drawn = true;
+          setLoaded(true);
+        }
         ready = true;
       },
       undefined,
@@ -644,11 +650,16 @@ export default function HeroStudio3D() {
       }
     };
     window.addEventListener("pointermove", onPointerMove);
+    let renderWidth = width,
+      renderHeight = height;
     const ro = new ResizeObserver((entries) => {
       for (const entry of entries) {
-        const w = Math.max(1, entry.contentRect.width);
-        const h = Math.max(1, entry.contentRect.height);
+        const w = Math.max(1, Math.round(entry.contentRect.width));
+        const h = Math.max(1, Math.round(entry.contentRect.height));
         c.dirty = true;
+        if (renderWidth === w && renderHeight === h) continue;
+        renderWidth = w;
+        renderHeight = h;
         camera.aspect = w / h;
         camera.updateProjectionMatrix();
         renderer.setSize(w, h);
@@ -656,6 +667,7 @@ export default function HeroStudio3D() {
     });
     ro.observe(container);
 
+    let interactiveUntil = 0;
     let last = performance.now(),
       elapsed = 0;
     const focus = new THREE.Vector3(),
@@ -677,7 +689,15 @@ export default function HeroStudio3D() {
       rafId = requestAnimationFrame(animate);
       const now = performance.now(),
         dt = Math.min((now - last) / 1000, 0.14);
-      if (compact && now - last < 31 && !c.dirty) return;
+      if (
+        compact &&
+        now - last < 31 &&
+        !c.dirty &&
+        start === null &&
+        now > interactiveUntil
+      )
+        return;
+      if (c.dirty) interactiveUntil = now + 700;
       last = now;
       if (document.documentElement.classList.contains("in-film")) return;
       if (!ready || !visible || document.hidden || (c.paused && !c.dirty))

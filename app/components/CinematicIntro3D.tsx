@@ -616,6 +616,11 @@ export default function CinematicIntro3D({ finish }: { finish: () => void }) {
         }
 
         scene.add(gltf.scene);
+        // Prime the full desk before the moving close-up. Otherwise Safari
+        // compiles the screen and character materials mid camera move.
+        camera.position.copy(camPosB);
+        camera.lookAt(camLookB);
+        renderer.render(scene, camera);
         readyToAnimate = true;
         timeline.play();
       },
@@ -624,10 +629,15 @@ export default function CinematicIntro3D({ finish }: { finish: () => void }) {
         if (!disposed) finish();
       },
     );
+    let renderWidth = width,
+      renderHeight = height;
     const ro = new ResizeObserver((entries) => {
       for (const entry of entries) {
-        const w = Math.max(1, entry.contentRect.width);
-        const h = Math.max(1, entry.contentRect.height);
+        const w = Math.max(1, Math.round(entry.contentRect.width));
+        const h = Math.max(1, Math.round(entry.contentRect.height));
+        if (renderWidth === w && renderHeight === h) continue;
+        renderWidth = w;
+        renderHeight = h;
         camera.aspect = w / h;
         camera.updateProjectionMatrix();
         renderer.setSize(w, h);
@@ -638,6 +648,7 @@ export default function CinematicIntro3D({ finish }: { finish: () => void }) {
     let elapsed = 0;
     let lastTime = performance.now();
     let lastTypedCount = 0;
+    let lastMonitorFrame = -1;
     let leftStrike = 0;
     let rightStrike = 0;
     let rafId = 0;
@@ -646,11 +657,12 @@ export default function CinematicIntro3D({ finish }: { finish: () => void }) {
     const liveLookC = new THREE.Vector3();
 
     const animate = (now: number) => {
+      if (shot.time >= 4.55) return;
       rafId = requestAnimationFrame(animate);
       const dt = Math.min((now - lastTime) / 1000, 0.05);
       lastTime = now;
 
-      if (!readyToAnimate || shot.time >= 4.55) return;
+      if (!readyToAnimate) return;
       if (elapsed < 3.07 && shot.time >= 3.07) chime("launch");
       elapsed = shot.time;
 
@@ -787,7 +799,17 @@ export default function CinematicIntro3D({ finish }: { finish: () => void }) {
 
       const zoomEase = shot.zoom;
       const cursorBlink = Math.floor(elapsed * 3.5) % 2 === 0;
-      drawMonitorFrame(typedCount, cursorBlink, moveT, runClicked, zoomEase);
+      // Upload only changing screen content. The camera still moves every frame.
+      const monitorFrame =
+        zoomEase >= 0.29
+          ? -2
+          : moveT > 0
+            ? Math.floor(elapsed * 30)
+            : -3 - typedCount * 2 - Number(cursorBlink);
+      if (lastMonitorFrame !== monitorFrame) {
+        drawMonitorFrame(typedCount, cursorBlink, moveT, runClicked, zoomEase);
+        lastMonitorFrame = monitorFrame;
+      }
 
       const portrait = Math.max(0, 1 - camera.aspect);
       camPosB.set(
@@ -837,6 +859,7 @@ export default function CinematicIntro3D({ finish }: { finish: () => void }) {
       envTarget.dispose();
       pmrem.dispose();
       renderer.dispose();
+      renderer.forceContextLoss();
       if (renderer.domElement.parentNode === container) {
         container.removeChild(renderer.domElement);
       }
