@@ -10,7 +10,7 @@ export const contentType = "image/png";
 
 export default async function Image() {
   const computer = await readFile(
-    join(process.cwd(), "public/work/workstation.png"),
+    join(process.cwd(), "public/work/studio.png"),
   );
   return new ImageResponse(
     <div
@@ -50,9 +50,9 @@ export default async function Image() {
       {/* eslint-disable-next-line @next/next/no-img-element */}
       <img
         width={615}
-        height={504}
+        height={480}
         src={"data:image/png;base64," + computer.toString("base64")}
-        alt="Retro computer"
+        alt="Raj’s animated coding studio"
       />
     </div>,
     size,

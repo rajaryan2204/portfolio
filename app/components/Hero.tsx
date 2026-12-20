@@ -8,7 +8,57 @@ import {
   MapPin,
 } from "lucide-react";
 import { profile } from "@/data/profile";
-import Computer from "./Computer";
+import dynamic from "next/dynamic";
+import { useEffect, useState } from "react";
+const HeroStudio3D = dynamic(() => import("./HeroStudio3D"), {
+  ssr: false,
+  loading: () => (
+    <div className="stage" aria-hidden="true">
+      <div className="viewport" />
+      <div className="deck">
+        <div style={{ height: 81 }} />
+      </div>
+    </div>
+  ),
+});
+const roles = [
+  "Software Developer",
+  "Full-stack Developer",
+  "3D Web Developer",
+];
+function Typewriter() {
+  const [text, setText] = useState(roles[0]);
+  useEffect(() => {
+    if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    let index = 0,
+      count = roles[0].length,
+      back = true,
+      timer: number;
+    function tick() {
+      count += back ? -1 : 1;
+      setText(roles[index].slice(0, count));
+      if (count === 0) {
+        index = (index + 1) % roles.length;
+        back = false;
+      } else if (count === roles[index].length) back = true;
+      timer = window.setTimeout(
+        tick,
+        back && count === roles[index].length ? 3000 : back ? 42 : 86,
+      );
+    }
+    timer = window.setTimeout(tick, 3200);
+    return () => clearTimeout(timer);
+  }, []);
+  return (
+    <h2 aria-label="Software Developer">
+      <span aria-hidden="true">&lt;/&gt; </span>
+      {text}
+      <span className="caret" aria-hidden="true">
+        _
+      </span>
+    </h2>
+  );
+}
 
 export default function Hero() {
   return (
@@ -21,9 +71,7 @@ export default function Hero() {
           <h1>
             Raj Aryan<span>.</span>
           </h1>
-          <h2>
-            Software Developer<span aria-hidden="true">_</span>
-          </h2>
+          <Typewriter />
           <p>
             I build AI tools, full-stack apps and interactive 3D experiences. I
             study engineering at SLIET.
@@ -51,7 +99,7 @@ export default function Hero() {
             </span>
           </div>
         </div>
-        <Computer />
+        <HeroStudio3D />
       </div>
     </section>
   );

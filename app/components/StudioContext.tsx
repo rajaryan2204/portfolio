@@ -13,7 +13,7 @@ const StudioContext = createContext<{
   toggle: () => void;
 }>({ theme: "light", toggle: () => {} });
 export function StudioProvider({ children }: { children: ReactNode }) {
-  const [dark, setDark] = useState(false);
+  const [dark, setDark] = useState(true);
   useEffect(
     () => setDark(document.documentElement.classList.contains("dark")),
     [],

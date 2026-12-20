@@ -1,10 +1,18 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import * as THREE from "three";
 import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js";
 import { RoomEnvironment } from "three/examples/jsm/environments/RoomEnvironment.js";
-import { useStudio } from "./StudioContext";
+import {
+  Pause,
+  Play,
+  Orbit,
+  Scan,
+  Monitor,
+  Rotate3d,
+  Terminal,
+} from "lucide-react";
 
 interface KeyPulse {
   mesh: THREE.Object3D;
@@ -106,7 +114,36 @@ const CYCLE_DURATION = 8.4; // seconds: type (0-4.2) -> reach & click mouse (4.2
 
 export default function HeroStudio3D() {
   const containerRef = useRef<HTMLDivElement>(null);
-  const { theme } = useStudio();
+  const controls = useRef({
+    angle: 0,
+    view: "Studio",
+    paused: false,
+    run: false,
+    dirty: true,
+  });
+  const [view, setView] = useState("Studio");
+  const [paused, setPaused] = useState(false);
+  const [failed, setFailed] = useState(false);
+  const changeView = useCallback((name: string) => {
+    Object.assign(controls.current, { angle: 0, view: name, dirty: true });
+    setView(name);
+  }, []);
+  function rotate(by: number) {
+    const c = controls.current;
+    c.angle += by;
+    c.view = "Orbit";
+    c.dirty = true;
+    setView("Orbit");
+  }
+  const pause = useCallback((value: boolean) => {
+    controls.current.paused = value;
+    setPaused(value);
+  }, []);
+  const run = useCallback(() => {
+    changeView("Screen");
+    pause(false);
+    controls.current.run = true;
+  }, [changeView, pause]);
   const [loaded, setLoaded] = useState(false);
 
   useEffect(() => {
@@ -114,24 +151,33 @@ export default function HeroStudio3D() {
     if (!container) return;
 
     const prefersReducedMotion = window.matchMedia(
-      "(prefers-reduced-motion: reduce)"
+      "(prefers-reduced-motion: reduce)",
     ).matches;
 
+    const c = controls.current;
+    pause(prefersReducedMotion);
+    const surface = document.createElement("canvas");
+    if (!surface.getContext("webgl2", { antialias: true, alpha: true })) {
+      setFailed(true);
+      return;
+    }
     const width = container.clientWidth || 620;
     const height = container.clientHeight || 460;
 
     const renderer = new THREE.WebGLRenderer({
+      canvas: surface,
+
       antialias: true,
       alpha: true,
       powerPreference: "high-performance",
     });
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.65));
     renderer.setSize(width, height);
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
-    renderer.toneMappingExposure = theme === "dark" ? 1.15 : 1.08;
+    renderer.toneMappingExposure = 1.15;
     renderer.outputColorSpace = THREE.SRGBColorSpace;
     renderer.shadowMap.enabled = true;
-    renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+    renderer.shadowMap.type = THREE.PCFShadowMap;
     container.appendChild(renderer.domElement);
 
     const scene = new THREE.Scene();
@@ -140,26 +186,19 @@ export default function HeroStudio3D() {
     const roomEnv = new RoomEnvironment();
     const envTarget = pmrem.fromScene(roomEnv, 0.04);
     scene.environment = envTarget.texture;
-    scene.environmentIntensity = theme === "dark" ? 0.58 : 0.8;
+    scene.environmentIntensity = 0.4;
     roomEnv.dispose();
 
-    const target = new THREE.Vector3(-0.06, 0.16, 0.14);
+    const target = new THREE.Vector3(0.08, 0.12, 0.1);
     const camera = new THREE.PerspectiveCamera(37, width / height, 0.1, 40);
     const baseCam = new THREE.Vector3(2.68, 1.66, 2.86);
     camera.position.copy(baseCam);
     camera.lookAt(target);
 
-    const hemi = new THREE.HemisphereLight(
-      theme === "dark" ? 0xdbeafe : 0xffffff,
-      theme === "dark" ? 0x1e2026 : 0xd6d3cd,
-      theme === "dark" ? 0.68 : 0.92
-    );
+    const hemi = new THREE.HemisphereLight(0xdbeafe, 0x1e2026, 0.68);
     scene.add(hemi);
 
-    const keyLight = new THREE.DirectionalLight(
-      0xfff6ee,
-      theme === "dark" ? 2.45 : 2.15
-    );
+    const keyLight = new THREE.DirectionalLight(0xffeddc, 1.65);
     keyLight.position.set(2.8, 3.4, 3.1);
     keyLight.castShadow = true;
     keyLight.shadow.mapSize.set(1024, 1024);
@@ -172,13 +211,38 @@ export default function HeroStudio3D() {
     keyLight.shadow.bias = -0.0005;
     scene.add(keyLight);
 
-    const rimLight = new THREE.DirectionalLight(0xff784f, 1.85);
+    const rimLight = new THREE.DirectionalLight(0xff5721, 3.6);
     rimLight.position.set(-3.2, 2.4, -2.4);
     scene.add(rimLight);
 
-    const fillLight = new THREE.DirectionalLight(0x9ec5ff, 0.9);
+    const fillLight = new THREE.DirectionalLight(0x658fff, 2.15);
     fillLight.position.set(-2.6, 1.6, 2.6);
     scene.add(fillLight);
+    const glow = new THREE.PointLight(0x3399ff, 0.56, 1.7);
+    glow.position.set(0.12, 0.48, -0.22);
+    scene.add(glow);
+    const lamp = new THREE.PointLight(0xff5115, 0.52, 1.5);
+    lamp.position.set(1, 0.28, 0.27);
+    scene.add(lamp);
+    const dust = new THREE.BufferGeometry();
+    const coords = [];
+    for (let i = 0; i < 110; i++) {
+      const a = i * 2.4,
+        r = 1.52 + 0.6 * Math.sin(i * 3.83);
+      coords.push(Math.cos(a) * r, 1.32 * Math.sin(i * 37), Math.sin(a) * r);
+    }
+    dust.setAttribute("position", new THREE.Float32BufferAttribute(coords, 3));
+    const sparks = new THREE.Points(
+      dust,
+      new THREE.PointsMaterial({
+        color: 0xff9760,
+        size: 0.012,
+        transparent: true,
+        opacity: 0.72,
+        depthWrite: false,
+      }),
+    );
+    scene.add(sparks);
 
     const modelPivot = new THREE.Group();
     scene.add(modelPivot);
@@ -209,7 +273,7 @@ export default function HeroStudio3D() {
       snippetIdx: number,
       blinkOn: boolean,
       cycleT: number,
-      runTime: number
+      runTime: number,
     ) => {
       if (!cctx) return;
       const snip = CODE_SNIPPETS[snippetIdx % CODE_SNIPPETS.length];
@@ -256,10 +320,10 @@ export default function HeroStudio3D() {
       cctx.fillStyle = isRunning
         ? "#10B981"
         : btnClicked
-        ? "#FF5226"
-        : isMovingMouse
-        ? "rgba(255, 82, 38, 0.28)"
-        : "rgba(16, 185, 129, 0.22)";
+          ? "#FF5226"
+          : isMovingMouse
+            ? "rgba(255, 82, 38, 0.28)"
+            : "rgba(16, 185, 129, 0.22)";
       cctx.beginPath();
       cctx.roundRect(runBtnX, runBtnY, runBtnW, runBtnH, 16);
       cctx.fill();
@@ -269,7 +333,11 @@ export default function HeroStudio3D() {
 
       cctx.fillStyle = isRunning || btnClicked ? "#07080A" : "#F4F1EA";
       cctx.font = "700 15px ui-monospace, SFMono-Regular, Menlo, monospace";
-      cctx.fillText(isRunning ? "● RUNNING" : "▶ RUN", runBtnX + 28, runBtnY + 21);
+      cctx.fillText(
+        isRunning ? "● RUNNING" : "▶ RUN",
+        runBtnX + 28,
+        runBtnY + 21,
+      );
 
       const splitX = 600;
       cctx.strokeStyle = "rgba(255,255,255,0.08)";
@@ -521,36 +589,64 @@ export default function HeroStudio3D() {
         if (mouseObj) mouseBaseY = mouseObj.position.y;
 
         modelPivot.add(gltf.scene);
-        setLoaded(true);
+        ready = true;
       },
       undefined,
       () => {
-        // Fails gracefully
-      }
+        if (!disposed) setFailed(true);
+      },
     );
 
     const pointer = { targetX: 0, targetY: 0, curX: 0, curY: 0 };
-    let manualRunTrigger = false;
-
+    let ready = false,
+      visible = true,
+      drawn = false;
+    const observer = new IntersectionObserver(([entry]) => {
+      visible = entry.isIntersecting;
+      c.dirty = true;
+    });
+    observer.observe(container);
+    let start: number | null = null,
+      previous = 0;
+    const lost = () => {
+      setFailed(true);
+      setLoaded(false);
+      ready = false;
+    };
+    surface.addEventListener("webglcontextlost", lost);
+    surface.onpointerdown = (e) => {
+      if (!e.isPrimary) return;
+      surface.setPointerCapture(e.pointerId);
+      start = previous = e.clientX;
+    };
+    surface.onpointermove = (e) => {
+      if (start === null || !e.isPrimary) return;
+      if (Math.abs(e.clientX - start) > 4 || previous !== start) {
+        rotate(((e.clientX - previous) * 5) / container.clientWidth);
+        previous = e.clientX;
+      }
+    };
+    surface.onpointerup = (e) => {
+      if (e.isPrimary) {
+        if (start !== null && start === previous) run();
+        start = null;
+      }
+    };
+    surface.onlostpointercapture = () => {
+      start = null;
+    };
     const onPointerMove = (e: PointerEvent) => {
-      const rect = container.getBoundingClientRect();
-      const nx = ((e.clientX - rect.left) / Math.max(rect.width, 1) - 0.5) * 2;
-      const ny = ((e.clientY - rect.top) / Math.max(rect.height, 1) - 0.5) * 2;
-      pointer.targetX = THREE.MathUtils.clamp(nx, -1.2, 1.2);
-      pointer.targetY = THREE.MathUtils.clamp(ny, -1.2, 1.2);
+      if (e.pointerType === "mouse" && !prefersReducedMotion) {
+        pointer.targetX = (e.clientX / window.innerWidth) * 2 - 1;
+        pointer.targetY = (e.clientY / window.innerHeight) * 2 - 1;
+      }
     };
-
-    const onClick = () => {
-      if (!prefersReducedMotion) manualRunTrigger = true;
-    };
-
-    window.addEventListener("pointermove", onPointerMove, { passive: true });
-    container.addEventListener("click", onClick);
-
+    window.addEventListener("pointermove", onPointerMove);
     const ro = new ResizeObserver((entries) => {
       for (const entry of entries) {
         const w = Math.max(1, entry.contentRect.width);
         const h = Math.max(1, entry.contentRect.height);
+        c.dirty = true;
         camera.aspect = w / h;
         camera.updateProjectionMatrix();
         renderer.setSize(w, h);
@@ -558,7 +654,12 @@ export default function HeroStudio3D() {
     });
     ro.observe(container);
 
-    const clock = new THREE.Clock();
+    let last = performance.now(),
+      elapsed = 0;
+    const focus = new THREE.Vector3(),
+      destination = new THREE.Vector3(),
+      look = target.clone();
+    let angle = 0;
     let rafId = 0;
     let nextKeyTimer = 0;
     let leftTap = 0;
@@ -570,38 +671,69 @@ export default function HeroStudio3D() {
 
     const animate = () => {
       rafId = requestAnimationFrame(animate);
-      const dt = Math.min(clock.getDelta(), 0.05);
-      const elapsed = clock.getElapsedTime();
-
-      if (introProgress < 1) {
-        introProgress = Math.min(1, introProgress + dt * 1.45);
+      const now = performance.now(),
+        dt = Math.min((now - last) / 1000, 0.14);
+      last = now;
+      if (!ready || !visible || document.hidden || (c.paused && !c.dirty))
+        return;
+      c.dirty = false;
+      if (!c.paused) elapsed += dt;
+      if (c.run) {
+        cycleTime = 4.45;
+        c.run = false;
       }
-      const easeOut = 1 - Math.pow(1 - introProgress, 3);
-
-      pointer.curX += (pointer.targetX - pointer.curX) * 0.06;
-      pointer.curY += (pointer.targetY - pointer.curY) * 0.06;
-
-      if (manualRunTrigger) {
-        manualRunTrigger = false;
-        cycleTime = 4.6; // Jump immediately into moving hand to mouse -> click -> Run!
-      }
-
-      const yawOffset = pointer.curX * 0.22;
-      const pitchOffset = pointer.curY * 0.13;
-      const baseRadius = Math.hypot(baseCam.x, baseCam.z);
-      const baseAngle = Math.atan2(baseCam.z, baseCam.x);
-      const angle = baseAngle + yawOffset - (1 - easeOut) * 0.25;
-
-      camera.position.set(
-        Math.cos(angle) * baseRadius,
-        baseCam.y - pitchOffset + (1 - easeOut) * 0.3,
-        Math.sin(angle) * baseRadius
+      introProgress =
+        c.view !== "Studio" || c.paused
+          ? 1
+          : Math.min(1, introProgress + dt / 2.25);
+      const opening = (1 - introProgress) ** 3;
+      const blend = c.paused || !drawn ? 1 : 1 - Math.exp(-6 * dt);
+      pointer.curX += (pointer.targetX - pointer.curX) * blend;
+      pointer.curY += (pointer.targetY - pointer.curY) * blend;
+      const turn = c.angle - angle;
+      angle += Math.atan2(Math.sin(turn), Math.cos(turn)) * blend;
+      const drift =
+        c.paused || prefersReducedMotion
+          ? 0
+          : Math.sin(elapsed * 0.54) * 0.095 + pointer.curX * 0.19;
+      const azimuth =
+        Math.atan2(baseCam.z, baseCam.x) + angle + drift + opening * 0.66;
+      const radius = Math.hypot(baseCam.x, baseCam.z) * (1 - opening * 0.52);
+      destination.set(
+        Math.cos(azimuth) * radius,
+        baseCam.y - pointer.curY * 0.21 - opening * 0.62,
+        Math.sin(azimuth) * radius,
       );
-      camera.lookAt(target);
-
-      modelPivot.position.y = (1 - easeOut) * -0.14;
-
-      if (!prefersReducedMotion) {
+      focus.copy(target);
+      focus.y += opening * 0.34;
+      if (c.view === "Screen") {
+        destination.set(0.48 + drift * 0.18, 0.81, 1.52);
+        focus.set(0.12, 0.54, -0.38);
+      } else if (c.view === "Top") {
+        destination.set(0.35 + drift, 3.8, 1.1);
+        focus.set(0, 0.04, 0.12);
+      }
+      // Follow the short arc around the desk when switching from a rear view.
+      const from = Math.atan2(camera.position.z, camera.position.x);
+      const arc = Math.atan2(destination.z, destination.x) - from;
+      const bearing = from + Math.atan2(Math.sin(arc), Math.cos(arc)) * blend;
+      const distance = THREE.MathUtils.lerp(
+        Math.hypot(camera.position.x, camera.position.z),
+        Math.hypot(destination.x, destination.z),
+        blend,
+      );
+      camera.position.set(
+        Math.cos(bearing) * distance,
+        THREE.MathUtils.lerp(camera.position.y, destination.y, blend),
+        Math.sin(bearing) * distance,
+      );
+      look.lerp(focus, blend);
+      camera.lookAt(look);
+      sparks.visible = c.view !== "Screen";
+      sparks.rotation.y = elapsed * 0.09;
+      sparks.position.y = 0.14 * Math.sin(elapsed * 0.52);
+      glow.intensity = 0.6 + 0.12 * Math.sin(elapsed * 4);
+      if (!c.paused) {
         cycleTime += dt;
         if (cycleTime >= CYCLE_DURATION) {
           cycleTime -= CYCLE_DURATION;
@@ -696,11 +828,15 @@ export default function HeroStudio3D() {
           headObj.rotation.x =
             headBaseRotX +
             pointer.curY * 0.08 +
-            (isRunning ? Math.sin(elapsed * 4.5) * 0.045 : Math.sin(elapsed * 3.1) * 0.02);
+            (isRunning
+              ? Math.sin(elapsed * 4.5) * 0.045
+              : Math.sin(elapsed * 3.1) * 0.02);
         }
         if (forearmL && handL) {
           forearmL.rotation.x =
-            forearmLBaseRotX - leftTap * 0.14 + (isTyping ? Math.sin(elapsed * 6.5) * 0.02 : 0.05);
+            forearmLBaseRotX -
+            leftTap * 0.14 +
+            (isTyping ? Math.sin(elapsed * 6.5) * 0.02 : 0.05);
           handL.rotation.x = handLBaseRotX - leftTap * 0.2;
         }
         if (shoulderR && forearmR && handR) {
@@ -723,7 +859,9 @@ export default function HeroStudio3D() {
         if (haloObj) {
           haloObj.rotation.y += dt * spinSpeed;
           haloObj.rotation.z =
-            haloBaseRotZ + Math.sin(elapsed * (isRunning ? 4.2 : 1.4)) * (isRunning ? 0.16 : 0.08);
+            haloBaseRotZ +
+            Math.sin(elapsed * (isRunning ? 4.2 : 1.4)) *
+              (isRunning ? 0.16 : 0.08);
         }
         if (visionHead) {
           visionHead.rotation.y =
@@ -733,7 +871,8 @@ export default function HeroStudio3D() {
         }
         if (dialObj) {
           dialObj.rotation.y =
-            Math.sin(elapsed * (isRunning ? 3.2 : 0.9)) * (isRunning ? 1.15 : 0.45);
+            Math.sin(elapsed * (isRunning ? 3.2 : 0.9)) *
+            (isRunning ? 1.15 : 0.45);
         }
         if (jarvisObj) {
           const hop = isRunning ? Math.abs(Math.sin(elapsed * 6.2)) * 0.055 : 0;
@@ -757,12 +896,16 @@ export default function HeroStudio3D() {
             snippetIdx,
             Math.floor(elapsed * 3.2) % 2 === 0,
             cycleTime,
-            Math.max(0, cycleTime - 5.35)
+            Math.max(0, cycleTime - 5.35),
           );
         }
       }
 
       renderer.render(scene, camera);
+      if (!drawn) {
+        drawn = true;
+        setLoaded(true);
+      }
     };
 
     animate();
@@ -772,7 +915,8 @@ export default function HeroStudio3D() {
       cancelAnimationFrame(rafId);
       ro.disconnect();
       window.removeEventListener("pointermove", onPointerMove);
-      container.removeEventListener("click", onClick);
+      observer.disconnect();
+      keyLight.shadow.dispose();
 
       codeTexture.dispose();
       clickRingGeo.dispose();
@@ -781,28 +925,75 @@ export default function HeroStudio3D() {
         const mesh = obj as THREE.Mesh;
         if (mesh.geometry) mesh.geometry.dispose();
         if (mesh.material) {
-          const mats = Array.isArray(mesh.material) ? mesh.material : [mesh.material];
+          const mats = Array.isArray(mesh.material)
+            ? mesh.material
+            : [mesh.material];
           mats.forEach((m) => m.dispose());
         }
       });
       envTarget.dispose();
       pmrem.dispose();
+      surface.removeEventListener("webglcontextlost", lost);
       renderer.dispose();
       if (renderer.domElement.parentNode === container) {
         container.removeChild(renderer.domElement);
       }
     };
-  }, [theme]);
+  }, [run, pause]);
 
   return (
-    <div
-      ref={containerRef}
-      data-cursor="RUN_3D"
-      role="region"
-      aria-label="Interactive 3D workstation where developer writes code, clicks mouse, and runs output"
-      className={`relative w-full h-[270px] sm:h-[360px] lg:h-[440px] select-none transition-opacity duration-700 ${
-        loaded ? "opacity-100" : "opacity-0"
-      }`}
-    />
+    <div className="stage">
+      <div className="floor" aria-hidden="true" />
+      <div
+        ref={containerRef}
+        className={"viewport " + (loaded ? "ready" : "")}
+        data-view={view}
+        role="group"
+        aria-label="3D studio. Drag or use arrow keys to orbit. Enter runs the demo."
+        tabIndex={loaded ? 0 : -1}
+        onKeyDown={(e) => {
+          if (e.key === "ArrowLeft" || e.key === "ArrowRight") {
+            e.preventDefault();
+            rotate(e.key === "ArrowLeft" ? -0.4 : 0.4);
+          } else if (e.key === "Enter") run();
+          else if (e.key === "Escape") changeView("Studio");
+        }}
+      />
+      {!failed && (
+        <div className="deck">
+          <div className="hint">
+            <Rotate3d size={16} /> Drag to orbit
+          </div>
+          <div className="switches">
+            {[
+              { name: "Studio", Icon: Orbit },
+              { name: "Screen", Icon: Monitor },
+              { name: "Top", Icon: Scan },
+            ].map(({ name, Icon }) => (
+              <button
+                key={name}
+                disabled={!loaded}
+                aria-pressed={view === name}
+                onClick={() => changeView(name)}
+              >
+                <Icon />
+                {name}
+              </button>
+            ))}
+            <button
+              disabled={!loaded}
+              onClick={() => pause(!paused)}
+              aria-label={paused ? "Play animation" : "Pause animation"}
+            >
+              {paused ? <Play /> : <Pause />}
+            </button>
+            <button disabled={!loaded} onClick={run}>
+              <Terminal />
+              Run
+            </button>
+          </div>
+        </div>
+      )}
+    </div>
   );
 }
