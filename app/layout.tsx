@@ -52,7 +52,7 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: "#f7f6f2",
+  themeColor: "#0b0c10",
   width: "device-width",
   initialScale: 1,
 };
@@ -63,11 +63,11 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en" className="portfolio" suppressHydrationWarning>
+    <html lang="en" className="portfolio dark" suppressHydrationWarning>
       <head>
         <script
           dangerouslySetInnerHTML={{
-            __html: `try{document.documentElement.classList.toggle('dark',localStorage.getItem('raj-theme')==='dark');}catch(e){}`,
+            __html: `try{document.documentElement.classList.toggle('dark',localStorage.getItem('raj-theme')!=='light');}catch(e){}`,
           }}
         />
       </head>
