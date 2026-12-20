@@ -2,6 +2,7 @@
 import {
   ArrowDownRight,
   ArrowUpRight,
+  RotateCcw,
   Github,
   Linkedin,
   Mail,
@@ -35,6 +36,10 @@ function Typewriter() {
       back = true,
       timer: number;
     function tick() {
+      if (document.documentElement.classList.contains("in-film")) {
+        timer = window.setTimeout(tick, 4050);
+        return;
+      }
       count += back ? -1 : 1;
       setText(roles[index].slice(0, count));
       if (count === 0) {
@@ -69,7 +74,10 @@ export default function Hero() {
             <span /> Open to collaboration
           </div>
           <h1>
-            Raj Aryan<span>.</span>
+            <strong>Raj</strong>{" "}
+            <em>
+              Aryan<span>.</span>
+            </em>
           </h1>
           <Typewriter />
           <p>
@@ -99,7 +107,16 @@ export default function Hero() {
             </span>
           </div>
         </div>
-        <HeroStudio3D />
+        <div className="orbit-wrap">
+          <HeroStudio3D />
+        </div>
+        <button
+          type="button"
+          className="replay"
+          onClick={() => window.dispatchEvent(new Event("raj-replay-intro"))}
+        >
+          <RotateCcw size={14} /> Replay intro
+        </button>
       </div>
     </section>
   );

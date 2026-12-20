@@ -1,11 +1,10 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef } from "react";
 import * as THREE from "three";
 import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js";
 import { RoomEnvironment } from "three/examples/jsm/environments/RoomEnvironment.js";
-import { AnimatePresence, motion } from "framer-motion";
-import { FastForward } from "lucide-react";
+import { gsap } from "gsap";
 
 interface IntroToken {
   text: string;
@@ -40,7 +39,7 @@ const INTRO_CODE_LINES: IntroToken[][] = [
 ];
 
 const INTRO_FULL_TEXT = INTRO_CODE_LINES.map((line) =>
-  line.map((t) => t.text).join("")
+  line.map((t) => t.text).join(""),
 ).join("");
 
 // Maps characters to procedural keycap names and which hand strikes them
@@ -81,53 +80,40 @@ interface KeyAnim {
   baseEmissiveIntensity?: number;
 }
 
-export default function CinematicIntro3D() {
+export default function CinematicIntro3D({ finish }: { finish: () => void }) {
   const containerRef = useRef<HTMLDivElement>(null);
-  const [visible, setVisible] = useState(true);
-  const [exiting, setExiting] = useState(false);
-
   useEffect(() => {
-    const onReplay = () => {
-      setExiting(false);
-      setVisible(true);
-    };
-    window.addEventListener("raj-replay-intro", onReplay);
-    return () => window.removeEventListener("raj-replay-intro", onReplay);
-  }, []);
-
-  useEffect(() => {
-    if (!visible) return;
-
-    const prefersReducedMotion = window.matchMedia(
-      "(prefers-reduced-motion: reduce)"
-    ).matches;
-    if (prefersReducedMotion) {
-      setVisible(false);
-      return;
-    }
-
     const container = containerRef.current;
     if (!container) return;
-
-    const prevOverflow = document.body.style.overflow;
-    document.body.style.overflow = "hidden";
-
+    if (matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      finish();
+      return;
+    }
+    const surface = document.createElement("canvas");
+    if (!surface.getContext("webgl2", { antialias: true })) {
+      finish();
+      return;
+    }
+    surface.addEventListener("webglcontextlost", finish);
+    const overlay = container.parentElement!;
+    const label = overlay.querySelector("#shot-label")!;
     const width = container.clientWidth || window.innerWidth;
     const height = container.clientHeight || window.innerHeight;
 
     const renderer = new THREE.WebGLRenderer({
+      canvas: surface,
       antialias: true,
       alpha: false,
       powerPreference: "high-performance",
     });
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.55));
     renderer.setSize(width, height);
     renderer.setClearColor(0x07080a, 1);
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
     renderer.toneMappingExposure = 1.18;
     renderer.outputColorSpace = THREE.SRGBColorSpace;
     renderer.shadowMap.enabled = true;
-    renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+    renderer.shadowMap.type = THREE.PCFShadowMap;
     container.appendChild(renderer.domElement);
 
     const scene = new THREE.Scene();
@@ -138,15 +124,15 @@ export default function CinematicIntro3D() {
     const roomEnv = new RoomEnvironment();
     const envTarget = pmrem.fromScene(roomEnv, 0.04);
     scene.environment = envTarget.texture;
-    scene.environmentIntensity = 0.64;
+    scene.environmentIntensity = 0.34;
     roomEnv.dispose();
 
     const camera = new THREE.PerspectiveCamera(38, width / height, 0.05, 40);
     // Start framing keyboard + typing character hands close-up from front-right
-    const camPosA = new THREE.Vector3(0.72, 0.72, 1.32);
-    const camLookA = new THREE.Vector3(-0.14, 0.08, 0.24);
+    const camPosA = new THREE.Vector3(0.48, 0.52, 0.87);
+    const camLookA = new THREE.Vector3(0, 0.06, 0.2);
     // Pull back to showcase seated character typing + live glowing MonitorScreen
-    const camPosB = new THREE.Vector3(1.18, 0.92, 1.85);
+    const camPosB = new THREE.Vector3(1.56, 1.02, 2.32);
     const camLookB = new THREE.Vector3(-0.04, 0.34, -0.05);
 
     camera.position.copy(camPosA);
@@ -155,20 +141,26 @@ export default function CinematicIntro3D() {
     const hemi = new THREE.HemisphereLight(0xdbeafe, 0x16181d, 0.75);
     scene.add(hemi);
 
-    const keyLight = new THREE.DirectionalLight(0xfff5ec, 2.55);
+    const keyLight = new THREE.DirectionalLight(0xffe8dd, 1.25);
     keyLight.position.set(2.4, 3.3, 2.9);
     keyLight.castShadow = true;
     keyLight.shadow.mapSize.set(1024, 1024);
     keyLight.shadow.bias = -0.0005;
     scene.add(keyLight);
 
-    const rimLight = new THREE.DirectionalLight(0xff6b42, 1.95);
+    const rimLight = new THREE.DirectionalLight(0xff6120, 4.2);
     rimLight.position.set(-2.6, 2.3, -2.1);
     scene.add(rimLight);
 
-    const fillLight = new THREE.DirectionalLight(0x9ec5ff, 0.95);
+    const fillLight = new THREE.DirectionalLight(0x5988ff, 2.75);
     fillLight.position.set(-2.2, 1.4, 2.2);
     scene.add(fillLight);
+    const blue = new THREE.PointLight(0x448aff, 0.7, 1.6);
+    blue.position.set(0.05, 0.46, -0.16);
+    scene.add(blue);
+    const amber = new THREE.PointLight(0xff540e, 0.75, 1.56);
+    amber.position.set(0.69, 0.24, 0.32);
+    scene.add(amber);
 
     // Dynamic OLED Monitor CanvasTexture: types code -> pointer moves & clicks ▶ RUN -> launches portfolio
     const screenCanvas = document.createElement("canvas");
@@ -183,7 +175,7 @@ export default function CinematicIntro3D() {
       showCursor: boolean,
       moveT: number,
       runClicked: boolean,
-      zoomProgress: number
+      zoomProgress: number,
     ) => {
       if (!sctx) return;
       const w = screenCanvas.width;
@@ -195,7 +187,7 @@ export default function CinematicIntro3D() {
         30,
         w * 0.5,
         h * 0.5,
-        w * 0.78
+        w * 0.78,
       );
       bgGrad.addColorStop(0, "#121521");
       bgGrad.addColorStop(1, "#07080D");
@@ -271,7 +263,11 @@ export default function CinematicIntro3D() {
       sctx.fillStyle = runClicked || isHoveringBtn ? "#07080A" : "#F4F1EA";
       sctx.font = "700 17px ui-monospace, SFMono-Regular, Menlo, monospace";
       sctx.textAlign = "center";
-      sctx.fillText(runClicked ? "● RUNNING" : "▶ RUN", btnX + btnW / 2, btnY + 25);
+      sctx.fillText(
+        runClicked ? "● RUNNING" : "▶ RUN",
+        btnX + btnW / 2,
+        btnY + 25,
+      );
 
       // Live syntax-highlighted typed code lines
       sctx.textAlign = "left";
@@ -307,7 +303,11 @@ export default function CinematicIntro3D() {
       sctx.font = "600 18px ui-monospace, SFMono-Regular, Menlo, monospace";
       if (runClicked) {
         sctx.fillStyle = "#10B981";
-        sctx.fillText("✓ BUILD PASSED (0ms) — OPENING PORTFOLIO...", 34, h - 34);
+        sctx.fillText(
+          "✓ BUILD PASSED (0ms) — OPENING PORTFOLIO...",
+          34,
+          h - 34,
+        );
       } else if (moveT > 0) {
         sctx.fillStyle = "#FF5226";
         sctx.fillText("→ EXECUTING studio.launch() ...", 34, h - 34);
@@ -350,12 +350,25 @@ export default function CinematicIntro3D() {
         sctx.restore();
       }
 
-      if (zoomProgress > 0.25) {
-        const alpha = Math.min(1, (zoomProgress - 0.25) * 1.15);
-        sctx.fillStyle = `rgba(7, 8, 13, ${alpha * 0.35})`;
+      if (zoomProgress > 0.04) {
+        sctx.save();
+        sctx.globalAlpha = Math.min(1, (zoomProgress - 0.04) * 4);
+        sctx.fillStyle = "#0b0c10";
         sctx.fillRect(0, 0, w, h);
+        const markScale = Math.min(1, camera.aspect * 1.43);
+        sctx.translate(w / 2, h / 2);
+        sctx.scale(markScale, markScale);
+        sctx.translate(-w / 2, -h / 2);
+        sctx.font = "italic 900 92px Arial";
+        sctx.textAlign = "center";
+        sctx.fillStyle = "#fffaf3";
+        sctx.fillText("RA", w / 2 - 7, h / 2 + 32);
+        sctx.fillStyle = "#ff6025";
+        sctx.beginPath();
+        sctx.arc(w / 2 + 67, h / 2 + 24, 9, 0, Math.PI * 2);
+        sctx.fill();
+        sctx.restore();
       }
-
       screenTexture.needsUpdate = true;
     };
 
@@ -404,7 +417,83 @@ export default function CinematicIntro3D() {
 
     let readyToAnimate = false;
     let disposed = false;
-    let exitStarted = false;
+    const shot = { time: 0, pull: 0, zoom: 0 };
+    const timeline = gsap.timeline({ paused: true, onComplete: finish });
+    timeline
+      .to(shot, { time: 4.55, duration: 4.55, ease: "none" }, 0)
+      .to(surface, { opacity: 1, duration: 0.24 }, 0)
+      .to(".film-progress", { scaleX: 1, ease: "none", duration: 4.55 }, 0)
+      .to(shot, { pull: 1, duration: 2.35, ease: "power2.inOut" }, 0.36)
+      .call(
+        () => {
+          label.textContent = "02  /  BUILD";
+        },
+        [],
+        1.42,
+      )
+      .call(
+        () => {
+          label.textContent = "03  /  LAUNCH";
+        },
+        [],
+        3.07,
+      )
+      .to(shot, { zoom: 1, duration: 1.21, ease: "power2.inOut" }, 3.24)
+      .to(
+        ".film-info,.film-index,.film-progress",
+        { opacity: 0, duration: 0.3 },
+        3.85,
+      )
+      .to(
+        overlay,
+        { scale: 1.5, opacity: 0, duration: 0.54, ease: "power3.inOut" },
+        4.21,
+      )
+      .from(
+        ".intro-copy strong,.intro-copy em",
+        {
+          y: 75,
+          rotation: 4,
+          opacity: 0,
+          stagger: 0.115,
+          duration: 0.88,
+          ease: "power4.out",
+          clearProps: "all",
+        },
+        4.41,
+      )
+      .from(
+        ".viewport",
+        {
+          scale: 0.66,
+          xPercent: 12,
+          opacity: 0,
+          duration: 1.15,
+          ease: "power4.out",
+          clearProps: "transform,opacity",
+        },
+        4.35,
+      )
+      .from(
+        ".mast-row,.availability,.intro h2,.intro-copy p,.hero-actions,.socials,.deck,.replay",
+        {
+          opacity: 0,
+          y: 20,
+          stagger: 0.053,
+          duration: 0.58,
+          clearProps: "transform,opacity",
+        },
+        4.6,
+      )
+      .call(
+        () => {
+          overlay.style.pointerEvents = "none";
+          document.documentElement.classList.remove("in-film");
+          document.getElementById("portfolio-page")?.removeAttribute("inert");
+        },
+        [],
+        4.23,
+      );
 
     const loader = new GLTFLoader();
     loader.load(
@@ -431,12 +520,12 @@ export default function CinematicIntro3D() {
               const explodeOffset = new THREE.Vector3(
                 Math.sin(c * 1.7 + r) * 0.032,
                 explodeH,
-                Math.cos(r * 2.1 + c) * 0.032
+                Math.cos(r * 2.1 + c) * 0.032,
               );
               const explodeRot = new THREE.Euler(
                 Math.sin(c + r) * 0.28,
                 Math.cos(c * 1.3) * 0.3,
-                Math.sin(r * 1.9) * 0.22
+                Math.sin(r * 1.9) * 0.22,
               );
 
               const anim: KeyAnim = {
@@ -458,7 +547,7 @@ export default function CinematicIntro3D() {
               mesh.rotation.set(
                 anim.baseRot.x + explodeRot.x,
                 anim.baseRot.y + explodeRot.y,
-                anim.baseRot.z + explodeRot.z
+                anim.baseRot.z + explodeRot.z,
               );
 
               keyAnims.push(anim);
@@ -524,23 +613,13 @@ export default function CinematicIntro3D() {
 
         scene.add(gltf.scene);
         readyToAnimate = true;
+        timeline.play();
       },
       undefined,
       () => {
-        setExiting(true);
-        setTimeout(() => setVisible(false), 300);
-      }
+        if (!disposed) finish();
+      },
     );
-
-    const finishIntro = () => {
-      if (exitStarted) return;
-      exitStarted = true;
-      setExiting(true);
-      setTimeout(() => {
-        setVisible(false);
-      }, 480);
-    };
-
     const ro = new ResizeObserver((entries) => {
       for (const entry of entries) {
         const w = Math.max(1, entry.contentRect.width);
@@ -567,9 +646,8 @@ export default function CinematicIntro3D() {
       const dt = Math.min((now - lastTime) / 1000, 0.05);
       lastTime = now;
 
-      if (readyToAnimate) {
-        elapsed += dt;
-      }
+      if (!readyToAnimate || shot.time >= 4.55) return;
+      elapsed = shot.time;
 
       // 1. Exploded keycaps drop + snap
       for (const ka of keyAnims) {
@@ -583,12 +661,12 @@ export default function CinematicIntro3D() {
         ka.mesh.position.set(
           ka.basePos.x + ka.explodeOffset.x * factor,
           ka.basePos.y + ka.explodeOffset.y * factor - ka.pressStrength * 0.012,
-          ka.basePos.z + ka.explodeOffset.z * factor
+          ka.basePos.z + ka.explodeOffset.z * factor,
         );
         ka.mesh.rotation.set(
           ka.baseRot.x + ka.explodeRot.x * factor,
           ka.baseRot.y + ka.explodeRot.y * factor,
-          ka.baseRot.z + ka.explodeRot.z * factor
+          ka.baseRot.z + ka.explodeRot.z * factor,
         );
 
         ka.pressStrength = Math.max(0, ka.pressStrength - dt * 4.2);
@@ -609,7 +687,11 @@ export default function CinematicIntro3D() {
       const totalChars = INTRO_FULL_TEXT.length;
       let typedCount = 0;
       if (elapsed > typeStart) {
-        const typeFrac = THREE.MathUtils.clamp((elapsed - typeStart) / typeDuration, 0, 1);
+        const typeFrac = THREE.MathUtils.clamp(
+          (elapsed - typeStart) / typeDuration,
+          0,
+          1,
+        );
         typedCount = Math.floor(typeFrac * totalChars);
       }
 
@@ -636,22 +718,33 @@ export default function CinematicIntro3D() {
       // Character animation: poised -> typing -> reaching mouse & clicking Run
       const readyBlend = THREE.MathUtils.clamp((elapsed - 0.72) / 0.4, 0, 1);
       const poiseLift = (1 - readyBlend) * 0.28;
-      const mouseReach = moveT * (runClicked ? Math.max(0.65, 1 - clickAge * 0.4) : 1);
-      const mousePress = runClicked && clickAge < 0.22 ? Math.sin((clickAge / 0.22) * Math.PI) : 0;
+      const mouseReach =
+        moveT * (runClicked ? Math.max(0.65, 1 - clickAge * 0.4) : 1);
+      const mousePress =
+        runClicked && clickAge < 0.22
+          ? Math.sin((clickAge / 0.22) * Math.PI)
+          : 0;
 
       if (torsoObj) {
         torsoObj.rotation.x =
-          torsoBaseRotX - (1 - readyBlend) * 0.12 + Math.sin(elapsed * 2.5) * 0.02;
+          torsoBaseRotX -
+          (1 - readyBlend) * 0.12 +
+          Math.sin(elapsed * 2.5) * 0.02;
       }
       if (headObj) {
-        const glanceMonitor = THREE.MathUtils.clamp((elapsed - 1.35) / 0.65, 0, 1);
+        const glanceMonitor = THREE.MathUtils.clamp(
+          (elapsed - 1.35) / 0.65,
+          0,
+          1,
+        );
         headObj.rotation.x =
-          headBaseRotX - 0.08 * (1 - glanceMonitor) + Math.sin(elapsed * 3.8) * 0.025;
+          headBaseRotX -
+          0.08 * (1 - glanceMonitor) +
+          Math.sin(elapsed * 3.8) * 0.025;
         headObj.rotation.y = headBaseRotY + Math.sin(elapsed * 2.1) * 0.04;
       }
       if (forearmL && handL) {
-        forearmL.rotation.x =
-          forearmLBaseRotX + poiseLift - leftStrike * 0.16;
+        forearmL.rotation.x = forearmLBaseRotX + poiseLift - leftStrike * 0.16;
         handL.rotation.x = handLBaseRotX - leftStrike * 0.22;
       }
       if (shoulderR) {
@@ -661,7 +754,8 @@ export default function CinematicIntro3D() {
         forearmR.rotation.x =
           forearmRBaseRotX + poiseLift - rightStrike * 0.16 - mouseReach * 0.06;
         forearmR.rotation.y = forearmRBaseRotY - mouseReach * 0.28;
-        handR.rotation.x = handRBaseRotX - rightStrike * 0.22 - mousePress * 0.26;
+        handR.rotation.x =
+          handRBaseRotX - rightStrike * 0.22 - mousePress * 0.26;
       }
       if (mouseObj) {
         mouseObj.position.y = mouseBaseY - mousePress * 0.008;
@@ -681,34 +775,31 @@ export default function CinematicIntro3D() {
         jarvisObj.position.y = jarvisBaseY + Math.sin(elapsed * 2.8) * 0.01;
       }
 
-      const zoomT = THREE.MathUtils.clamp((elapsed - 3.35) / 1.05, 0, 1);
-      const zoomEase =
-        zoomT < 0.5
-          ? 4 * zoomT * zoomT * zoomT
-          : 1 - Math.pow(-2 * zoomT + 2, 3) / 2;
-
+      const zoomEase = shot.zoom;
       const cursorBlink = Math.floor(elapsed * 3.5) % 2 === 0;
       drawMonitorFrame(typedCount, cursorBlink, moveT, runClicked, zoomEase);
 
-      // 3. Three-stage smooth cinematic camera trajectory
-      const curLook = new THREE.Vector3();
-      if (elapsed <= 3.35) {
-        const pullT = THREE.MathUtils.clamp((elapsed - 0.85) / 1.65, 0, 1);
-        const pullEase = 1 - Math.pow(1 - pullT, 3);
-        camera.position.lerpVectors(camPosA, camPosB, pullEase);
-        curLook.lerpVectors(camLookA, camLookB, pullEase);
-      } else {
-        liveCamC.copy(screenObjPos).addScaledVector(screenNormal, 0.58);
-        liveLookC.copy(screenObjPos).addScaledVector(screenNormal, -0.2);
-        camera.position.lerpVectors(camPosB, liveCamC, zoomEase);
-        curLook.lerpVectors(camLookB, liveLookC, zoomEase);
-      }
-      camera.lookAt(curLook);
-
-      if (elapsed >= 4.42) {
-        finishIntro();
-      }
-
+      const portrait = Math.max(0, 1 - camera.aspect);
+      camPosB.set(
+        1.56 + portrait * 3.9,
+        1.02 + portrait * 1.4,
+        2.32 + portrait * 5.1,
+      );
+      camLookB.set(
+        -0.04 + portrait * 0.2,
+        0.34 - portrait * 0.25,
+        -0.05 + portrait * 0.36,
+      );
+      camera.position.lerpVectors(camPosA, camPosB, shot.pull);
+      camera.position.x += Math.sin(shot.pull * Math.PI) * 0.43;
+      const look = liveLookC.lerpVectors(camLookA, camLookB, shot.pull);
+      liveCamC
+        .copy(screenObjPos)
+        .addScaledVector(screenNormal, Math.min(0.44, 0.64 / camera.aspect));
+      camera.position.lerp(liveCamC, zoomEase);
+      look.lerp(screenObjPos, zoomEase);
+      camera.lookAt(look);
+      camera.rotateZ((1 - shot.pull) * -0.08);
       renderer.render(scene, camera);
     };
 
@@ -718,14 +809,18 @@ export default function CinematicIntro3D() {
       disposed = true;
       cancelAnimationFrame(rafId);
       ro.disconnect();
-      document.body.style.overflow = prevOverflow;
+      timeline.revert();
+      surface.removeEventListener("webglcontextlost", finish);
+      keyLight.shadow.dispose();
 
       screenTexture.dispose();
       scene.traverse((obj) => {
         const mesh = obj as THREE.Mesh;
         if (mesh.geometry) mesh.geometry.dispose();
         if (mesh.material) {
-          const mats = Array.isArray(mesh.material) ? mesh.material : [mesh.material];
+          const mats = Array.isArray(mesh.material)
+            ? mesh.material
+            : [mesh.material];
           mats.forEach((m) => m.dispose());
         }
       });
@@ -736,41 +831,6 @@ export default function CinematicIntro3D() {
         container.removeChild(renderer.domElement);
       }
     };
-  }, [visible]);
-
-  const handleSkip = () => {
-    setExiting(true);
-    setTimeout(() => setVisible(false), 320);
-  };
-
-  return (
-    <AnimatePresence>
-      {visible && (
-        <motion.div
-          initial={{ opacity: 1, scale: 1 }}
-          animate={
-            exiting ? { opacity: 0, scale: 1.06 } : { opacity: 1, scale: 1 }
-          }
-          exit={{ opacity: 0 }}
-          transition={{ duration: 0.48, ease: [0.16, 1, 0.3, 1] }}
-          className="fixed inset-0 z-[70] bg-[#07080A] flex items-center justify-center overflow-hidden"
-          role="dialog"
-          aria-modal="true"
-          aria-label="3D Studio keyboard intro animation"
-        >
-          <div ref={containerRef} className="w-full h-full" />
-
-          <button
-            type="button"
-            onClick={handleSkip}
-            data-cursor="SKIP"
-            className="absolute bottom-7 right-7 inline-flex items-center gap-2 px-4 py-2 rounded-full border border-white/15 bg-black/55 backdrop-blur-md text-xs font-mono text-white/80 hover:text-white hover:border-[#FF5226] transition-colors cursor-pointer"
-          >
-            <span>Skip</span>
-            <FastForward className="w-3.5 h-3.5 text-[#FF5226]" />
-          </button>
-        </motion.div>
-      )}
-    </AnimatePresence>
-  );
+  }, [finish]);
+  return <div ref={containerRef} className="film-canvas" />;
 }
