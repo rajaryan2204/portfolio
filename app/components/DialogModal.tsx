@@ -36,11 +36,13 @@ export default function DialogModal({
     if (!dialog) return;
 
     const handleClose = () => {
+      if (dialog.open) return;
       dialog.returnValue = "";
       onClose();
     };
 
     dialog.addEventListener("close", handleClose);
+    dialog.addEventListener("cancel", onClose);
 
     // Light-dismiss fallback for browsers without HTMLDialogElement closedBy
     let cleanupFallback: (() => void) | undefined;
@@ -77,6 +79,7 @@ export default function DialogModal({
 
     return () => {
       dialog.removeEventListener("close", handleClose);
+      dialog.removeEventListener("cancel", onClose);
       cleanupFallback?.();
     };
   }, [onClose]);

@@ -44,24 +44,37 @@ export default function Opening() {
           scrub: 0.5,
         },
       });
-      gsap.utils
-        .toArray<HTMLElement>(".showcase .project")
-        .forEach((card, i) => {
-          gsap.from(card, {
-            opacity: 0,
-            y: 70,
-            rotateX: -9,
-            transformPerspective: 900,
-            duration: 0.9,
-            delay: i * 0.09,
-            ease: "power3.out",
-            clearProps: "transform,opacity",
-            scrollTrigger: { trigger: card, start: "top 97%", once: true },
-          });
-        });
+      ScrollTrigger.create({
+        trigger: "#hero",
+        start: "top top",
+        end: "bottom 10%",
+        onUpdate: ({ progress }) => {
+          document.documentElement.style.setProperty(
+            "--camera-travel",
+            String(progress),
+          );
+        },
+      });
+      gsap.from(".gallery-heading", {
+        y: 35,
+        opacity: 0,
+        duration: 0.85,
+        ease: "power3.out",
+        scrollTrigger: {
+          trigger: ".gallery-heading",
+          start: "top 95%",
+          once: true,
+        },
+      });
+      gsap.to(".page-progress", {
+        scaleX: 1,
+        ease: "none",
+        scrollTrigger: { start: 0, end: "max", scrub: true },
+      });
     });
     return () => {
       mm.revert();
+      document.documentElement.style.removeProperty("--camera-travel");
       window.removeEventListener("raj-replay-intro", replay);
     };
   }, [finish]);

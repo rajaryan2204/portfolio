@@ -1,6 +1,7 @@
 "use client";
 import { useState, useEffect } from "react";
 import { ArrowUpRight, Menu, X, Moon, Sun } from "lucide-react";
+import Guide from "./Guide";
 import { useStudio } from "./StudioContext";
 
 const links = [
@@ -41,6 +42,7 @@ export default function Navbar() {
   }, [open]);
   return (
     <header className="mast">
+      <div className="page-progress" />
       <div className="bound mast-row">
         <a
           href="#hero"
@@ -67,6 +69,7 @@ export default function Navbar() {
           ))}
         </nav>
         <div className="mast-actions">
+          <Guide closeMenu={() => setOpen(false)} />
           <button
             className="icon-control"
             aria-label={

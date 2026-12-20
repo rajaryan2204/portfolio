@@ -658,6 +658,8 @@ export default function HeroStudio3D() {
     const focus = new THREE.Vector3(),
       destination = new THREE.Vector3(),
       look = target.clone();
+    const scrollCamera = new THREE.Vector3(0.52, 0.88, 1.58),
+      scrollFocus = new THREE.Vector3(0.12, 0.54, -0.38);
     let angle = 0;
     let rafId = 0;
     let nextKeyTimer = 0;
@@ -706,6 +708,13 @@ export default function HeroStudio3D() {
       } else if (c.view === "Top") {
         destination.set(0.35 + drift, 3.8, 1.1);
         focus.set(0, 0.04, 0.12);
+      }
+      if (c.view === "Studio" && !prefersReducedMotion && !c.paused) {
+        const travel = Number(
+          document.documentElement.style.getPropertyValue("--camera-travel"),
+        );
+        destination.lerp(scrollCamera, travel);
+        focus.lerp(scrollFocus, travel);
       }
       // Follow the short arc around the desk when switching from a rear view.
       const from = Math.atan2(camera.position.z, camera.position.x);
