@@ -1,4 +1,5 @@
 "use client";
+import { chime } from "./Sound";
 
 import { useEffect, useRef } from "react";
 import * as THREE from "three";
@@ -97,6 +98,7 @@ export default function CinematicIntro3D({ finish }: { finish: () => void }) {
     surface.addEventListener("webglcontextlost", finish);
     const overlay = container.parentElement!;
     const label = overlay.querySelector("#shot-label")!;
+    const compact = matchMedia("(pointer:coarse), (max-width:760px)").matches;
     const width = container.clientWidth || window.innerWidth;
     const height = container.clientHeight || window.innerHeight;
 
@@ -106,7 +108,9 @@ export default function CinematicIntro3D({ finish }: { finish: () => void }) {
       alpha: false,
       powerPreference: "high-performance",
     });
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.55));
+    renderer.setPixelRatio(
+      Math.min(window.devicePixelRatio, compact ? 1.25 : 1.6),
+    );
     renderer.setSize(width, height);
     renderer.setClearColor(0x07080a, 1);
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
@@ -144,7 +148,7 @@ export default function CinematicIntro3D({ finish }: { finish: () => void }) {
     const keyLight = new THREE.DirectionalLight(0xffe8dd, 1.25);
     keyLight.position.set(2.4, 3.3, 2.9);
     keyLight.castShadow = true;
-    keyLight.shadow.mapSize.set(1024, 1024);
+    keyLight.shadow.mapSize.set(compact ? 512 : 1024, compact ? 512 : 1024);
     keyLight.shadow.bias = -0.0005;
     scene.add(keyLight);
 
@@ -647,6 +651,7 @@ export default function CinematicIntro3D({ finish }: { finish: () => void }) {
       lastTime = now;
 
       if (!readyToAnimate || shot.time >= 4.55) return;
+      if (elapsed < 3.07 && shot.time >= 3.07) chime("launch");
       elapsed = shot.time;
 
       // 1. Exploded keycaps drop + snap
@@ -695,6 +700,11 @@ export default function CinematicIntro3D({ finish }: { finish: () => void }) {
         typedCount = Math.floor(typeFrac * totalChars);
       }
 
+      if (
+        typedCount > lastTypedCount &&
+        Math.floor(typedCount / 7) !== Math.floor(lastTypedCount / 7)
+      )
+        chime("typing");
       while (lastTypedCount < typedCount) {
         const ch = (INTRO_FULL_TEXT[lastTypedCount] || " ").toLowerCase();
         const mapEntry = CHAR_TO_KEY[ch] ?? {

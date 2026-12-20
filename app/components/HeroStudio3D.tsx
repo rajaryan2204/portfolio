@@ -161,6 +161,7 @@ export default function HeroStudio3D() {
       setFailed(true);
       return;
     }
+    const compact = matchMedia("(pointer:coarse), (max-width:760px)").matches;
     const width = container.clientWidth || 620;
     const height = container.clientHeight || 460;
 
@@ -171,7 +172,9 @@ export default function HeroStudio3D() {
       alpha: true,
       powerPreference: "high-performance",
     });
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.65));
+    renderer.setPixelRatio(
+      Math.min(window.devicePixelRatio, compact ? 1.25 : 1.6),
+    );
     renderer.setSize(width, height);
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
     renderer.toneMappingExposure = 1.15;
@@ -201,7 +204,7 @@ export default function HeroStudio3D() {
     const keyLight = new THREE.DirectionalLight(0xffeddc, 1.65);
     keyLight.position.set(2.8, 3.4, 3.1);
     keyLight.castShadow = true;
-    keyLight.shadow.mapSize.set(1024, 1024);
+    keyLight.shadow.mapSize.set(compact ? 512 : 1024, compact ? 512 : 1024);
     keyLight.shadow.camera.near = 0.5;
     keyLight.shadow.camera.far = 12;
     keyLight.shadow.camera.left = -2.4;
@@ -674,6 +677,7 @@ export default function HeroStudio3D() {
       rafId = requestAnimationFrame(animate);
       const now = performance.now(),
         dt = Math.min((now - last) / 1000, 0.14);
+      if (compact && now - last < 31 && !c.dirty) return;
       last = now;
       if (document.documentElement.classList.contains("in-film")) return;
       if (!ready || !visible || document.hidden || (c.paused && !c.dirty))

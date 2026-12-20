@@ -176,14 +176,7 @@ export function findFlashcardForSkill(skillLabel: string): SkillFlashcardData {
       return card.id === "cpp";
     }
     if (lower.includes("fastapi") || lower.includes("rest") || lower.includes("api")) return card.id === "fastapi";
-    return (
-      card.id === "docker" ||
-      lower.includes("sql") ||
-      lower.includes("docker") ||
-      lower.includes("git") ||
-      lower.includes("firebase") ||
-      lower.includes("prisma")
-    );
+    return card.id === "docker";
   });
   return match || SKILL_FLASHCARDS[0];
 }

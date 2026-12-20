@@ -1,4 +1,5 @@
 "use client";
+import Sound from "./Sound";
 import { useState, useEffect } from "react";
 import { ArrowUpRight, Menu, X, Moon, Sun } from "lucide-react";
 import Guide from "./Guide";
@@ -69,6 +70,7 @@ export default function Navbar() {
           ))}
         </nav>
         <div className="mast-actions">
+          <Sound />
           <Guide closeMenu={() => setOpen(false)} />
           <button
             className="icon-control"
