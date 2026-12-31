@@ -6,7 +6,7 @@ import {
   Globe,
   Eye,
   Layers,
-  Mic,
+  Mic, Gamepad2,
 } from "lucide-react";
 export interface ProjectEntry {
   id: string;
@@ -19,7 +19,7 @@ export interface ProjectEntry {
   architectureNote: string;
   highlights: string[];
   liveUrl: string;
-  githubUrl: string;
+  githubUrl?: string;
   icon: typeof Sparkles;
   gradient: string;
 }
@@ -65,7 +65,6 @@ export const PROJECTS: ProjectEntry[] = [
       "Ministry of Ayush PS 26047",
     ],
     liveUrl: "https://patient-case-taking-app.vercel.app",
-    githubUrl: "https://github.com/rajaryan2204/arogyadesk-sih2026",
     icon: Activity,
     gradient: "from-[#10B981]/25 via-[#FF5226]/15 to-transparent",
   },
@@ -86,8 +85,7 @@ export const PROJECTS: ProjectEntry[] = [
       "FCM Push Alerts",
       "Grievance & Mess Ops",
     ],
-    liveUrl: "https://github.com/rajaryan2204/sliet_hostel_hub",
-    githubUrl: "https://github.com/rajaryan2204/sliet_hostel_hub",
+    liveUrl: "",
     icon: Smartphone,
     gradient: "from-[#38BDF8]/25 via-[#6366F1]/15 to-transparent",
   },
@@ -108,7 +106,7 @@ export const PROJECTS: ProjectEntry[] = [
       "Python and JavaScript execution",
       "Feedback retry",
     ],
-    liveUrl: "https://interviewx-ai-one.vercel.app",
+    liveUrl: "https://interviewx.in",
     githubUrl: "https://github.com/rajaryan2204/interviewx-ai",
     icon: Cpu,
     gradient: "from-[#A855F7]/25 via-[#FF5226]/15 to-transparent",
@@ -200,5 +198,19 @@ export const PROJECTS: ProjectEntry[] = [
     githubUrl: "https://github.com/rajaryan2204/RajJarvis",
     icon: Mic,
     gradient: "from-[#FF5226]/25 via-[#EC4899]/15 to-transparent",
+  },
+  {
+    id: "pixelrush",
+    num: "09",
+    title: "PixelRush",
+    role: "Game launcher for Apple Silicon",
+    stack: "Swift · SwiftUI · AppKit · Combine",
+    metric: "Native macOS app",
+    summary: "A native Mac launcher that guides players through setup and keeps graphics, controller settings and save files in one place. Players bring their own compatible games.",
+    architectureNote: "AppKit manages the launcher window, SwiftUI renders the controls and Combine keeps setup progress in sync. Players can select graphics presets and enable 2× frame generation on supported Macs.",
+    highlights: ["Guided setup", "Graphics presets", "Controller settings", "1080p output"],
+    liveUrl: "https://pixelrush-mac.vercel.app",
+    icon: Gamepad2,
+    gradient: "from-[#FF5226]/25 via-[#F2AE66]/15 to-transparent",
   },
 ];

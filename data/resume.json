@@ -1,0 +1,103 @@
+{
+  "projects": [
+    {
+      "title": "PixelRush",
+      "role": "Game launcher for Apple Silicon",
+      "links": {
+        "Website": "https://pixelrush-mac.vercel.app"
+      },
+      "description": "Built a native macOS launcher in SwiftUI and AppKit that guides users through setup and lets them configure graphics presets, controllers and 2× frame generation on supported Macs."
+    },
+    {
+      "title": "ArogyaDesk",
+      "role": "Patient intake and triage  |  Smart India Hackathon 2026",
+      "links": {
+        "Live demo": "https://patient-case-taking-app.vercel.app"
+      },
+      "description": "Cut intake time from 8 minutes to 45 seconds with a Next.js form supporting voice and touch in 13 Indian languages. Combined AYUSH and modern triage workflows with ABDM FHIR R4 records."
+    },
+    {
+      "title": "TechFest 3D",
+      "role": "Interactive festival portal for SLIET",
+      "links": {
+        "Live demo": "https://techfest-3d-pi.vercel.app",
+        "GitHub": "https://github.com/rajaryan2204/techfest-3d"
+      },
+      "description": "Built a WebGL site for event discovery and workshop registration using React Three Fiber and GSAP. Cut Largest Contentful Paint by 40% by compressing assets and removing forced scrolling."
+    },
+    {
+      "title": "SLIET Hostel Hub",
+      "role": "Mobile app for hostel residents and staff",
+      "links": {},
+      "description": "Built a Flutter app with Riverpod and Firestore for live complaint tracking and mess menus. Restricted sign-in to campus accounts and sent status updates through Firebase Cloud Messaging."
+    },
+    {
+      "title": "InterviewX AI",
+      "role": "Technical interview practice",
+      "links": {
+        "Website": "https://interviewx.in",
+        "GitHub": "https://github.com/rajaryan2204/interviewx-ai"
+      },
+      "description": "Developed voice and text interviews for coding and system design in Next.js. Used FastAPI and PostgreSQL to report on code complexity and speech clarity and regenerate feedback without repeating the interview."
+    },
+    {
+      "title": "VisionX",
+      "role": "Desktop computer vision",
+      "links": {
+        "GitHub": "https://github.com/rajaryan2204/VisionX"
+      },
+      "description": "Tracked objects across live camera feeds with YOLOv8 and OpenCV. Kept inference below 30 ms on Apple Silicon using PyTorch MPS and built a PyQt6 interface for detection logs, snapshots and spoken alerts."
+    },
+    {
+      "title": "SyncBridge",
+      "role": "Android and macOS integration",
+      "links": {
+        "GitHub": "https://github.com/rajaryan2204/SyncBridge"
+      },
+      "description": "Synced clipboards in both directions in under 50 ms over local Wi-Fi. Built a macOS service for remote locking, media controls, notification mirroring and battery monitoring from Android."
+    },
+    {
+      "title": "SLIET Voice",
+      "role": "Campus feedback and news",
+      "links": {
+        "Live demo": "https://www.slietvoice.in",
+        "GitHub": "https://github.com/rajaryan2204/slietvoice"
+      },
+      "description": "Implemented anonymous reporting, verified polls and role-based moderation. Used Prisma and PostgreSQL to track escalations and display trends on campus dashboards."
+    },
+    {
+      "title": "RajJarvis",
+      "role": "Desktop voice assistant",
+      "links": {
+        "GitHub": "https://github.com/rajaryan2204/RajJarvis"
+      },
+      "description": "Used Python and SpeechRecognition to turn spoken commands into desktop actions. Built a modular parser to match requests to automation scripts and added spoken responses."
+    }
+  ],
+  "skills": [
+    [
+      "Languages",
+      "Swift, TypeScript, JavaScript, Python, Kotlin, Dart, C, C++, SQL, HTML, CSS"
+    ],
+    [
+      "Web & graphics",
+      "Next.js, React, REST APIs, FastAPI, Tailwind CSS, Three.js, React Three Fiber, GSAP"
+    ],
+    [
+      "Mobile & desktop",
+      "SwiftUI, AppKit, Flutter, Material 3, Riverpod, Firebase Cloud Messaging, PyQt6"
+    ],
+    [
+      "AI & electronics",
+      "PyTorch, YOLOv8, OpenCV, SpeechRecognition, Arduino, AVR, sensors, automation basics"
+    ],
+    [
+      "Data & tools",
+      "PostgreSQL, Prisma, Supabase, Firestore, Git, GitHub, Docker, Linux, Vercel, Postman, VS Code"
+    ]
+  ],
+  "achievements": [
+    "Selected for Smart India Hackathon 2026 at the national level for the Ministry of Ayush challenge (PS 26047).",
+    "Maintained 8+ public GitHub repositories and served as webmaster for SLIET TechFest 2026."
+  ]
+}

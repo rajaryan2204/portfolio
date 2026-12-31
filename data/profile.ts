@@ -75,13 +75,13 @@ export const profile: Profile = {
   resumeUrl: "/resume",
 
   // Short bio statement for hero
-  bio: "Engineering student at SLIET & software developer building intelligent systems, AI tools, and full-stack platforms.",
+  bio: "Engineering student at SLIET building native Mac apps, AI tools and interactive websites.",
 
   // About section narrative
   aboutText: [
-    "I'm an engineering student at Sant Longowal Institute of Engineering and Technology (SLIET), joined in 2026. My work centers on building practical software systems, artificial intelligence tools, and modern web applications.",
-    "Alongside my formal engineering coursework, I actively build real-world software—such as interactive 3D WebGL experiences (TechFest 3D), healthcare intake systems for Smart India Hackathon 2026 (ArogyaDesk), mobile campus companions (SLIET Hostel Hub), AI interview platforms (InterviewX AI), computer vision assistants (VisionX), and cross-device sync tools (SyncBridge).",
-    "I love exploring how modern programming languages, 3D graphics, AI models, and clean system design come together to create responsive, intelligent tools."
+    "I study Instrumentation and Control Engineering at SLIET in Longowal. I like working on software that connects directly to hardware, from cameras to game controllers.",
+    "I built PixelRush in Swift to bring setup, graphics presets and controller settings into one Mac app. With VisionX, I used the Apple Silicon GPU to track objects across live camera feeds.",
+    "On campus, I built SLIET Hostel Hub for mess menus and complaint updates, and TechFest 3D for event discovery and workshop registration. My other projects include voice interviews, multilingual patient intake and desktop automation."
   ],
 
   // Academic Education Details
@@ -127,7 +127,7 @@ export const profile: Profile = {
       "TypeScript",
       "JavaScript",
       "Python",
-      "Dart",
+      "Dart", "Swift", "Kotlin", "HTML", "CSS",
       "C++",
       "C",
       "SQL"
@@ -143,7 +143,7 @@ export const profile: Profile = {
       "REST APIs"
     ],
     engineeringAndEmbedded: [
-      "Flutter & Material 3",
+      "SwiftUI & AppKit", "Flutter & Material 3", "Riverpod", "PyTorch MPS", "SpeechRecognition",
       "OpenCV & YOLOv8",
       "PyQt6 Desktop GUI",
       "Control Systems Basics",
@@ -155,7 +155,7 @@ export const profile: Profile = {
       "Git",
       "GitHub",
       "PostgreSQL (Neon Cloud)",
-      "Firebase & Firestore",
+      "Firebase & Firestore", "Firebase Cloud Messaging", "Supabase", "Vercel",
       "Docker",
       "Linux / macOS",
       "VS Code",
@@ -165,7 +165,7 @@ export const profile: Profile = {
 
   // Personal "Currently" status
   currently: {
-    building: "TechFest 3D (Three.js WebGL experience) & ArogyaDesk (SIH 2026 Healthcare Intake)",
+    building: "PixelRush, a native game launcher for Apple Silicon Macs",
     learning: "Advanced 3D WebGL Shaders, Flutter state architectures, and Control Systems",
     exploring: "Indic Voice AI integration, Edge Computer Vision, and Cross-Platform Sockets",
     reading: "Process Instrumentation principles and production system design patterns"
@@ -173,10 +173,10 @@ export const profile: Profile = {
 
   // Direct Live App / Demo Links for projects
   projectLiveUrls: {
+    "pixelrush": "https://pixelrush-mac.vercel.app",
     "techfest-3d": "https://techfest-3d-pi.vercel.app",
     "arogyadesk-sih2026": "https://patient-case-taking-app.vercel.app",
-    "sliet_hostel_hub": "https://github.com/rajaryan2204/sliet_hostel_hub",
-    "interviewx-ai": "https://interviewx-ai-one.vercel.app",
+    "interviewx-ai": "https://interviewx.in",
     "slietvoice": "https://www.slietvoice.in",
     "VisionX": "https://github.com/rajaryan2204/VisionX",
     "SyncBridge": "https://github.com/rajaryan2204/SyncBridge",
@@ -186,6 +186,7 @@ export const profile: Profile = {
 
   // Professional Curated Descriptions for GitHub Projects
   projectDescriptions: {
+    "pixelrush": "PixelRush for Mac brings game setup, graphics and controller settings into one native app.",
     "techfest-3d": "TechFest 3D — Interactive 3D WebGL portal engineered with Next.js, React Three Fiber, Three.js, and GSAP featuring cinematic Earth/Mist/Ring viewports, dynamic scroll animations, and event management.",
     "arogyadesk-sih2026": "ArogyaDesk (SIH 2026) — Multilingual First-Mile Clinical Intake & Decision-Support System developed for Smart India Hackathon 2026 (PS 26047 · Ministry of Ayush & AIIA), featuring 13 Indic voice inputs, AYUSH + Modern triage, and ABDM FHIR R4 standards.",
     "sliet_hostel_hub": "SLIET Hostel Hub — Production-ready Flutter + Firebase mobile companion for university hostel administration and students, featuring grievance resolution, digital mess menus, notice boards, and FCM push notifications.",

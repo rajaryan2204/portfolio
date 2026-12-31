@@ -16,7 +16,7 @@ const names = [
   "Flutter",
   "C++",
   "FastAPI",
-  "Docker",
+  "Docker", "Swift", "Kotlin",
 ];
 const tau = Math.PI * 2;
 export default function Universe({
@@ -67,7 +67,7 @@ export default function Universe({
         const outer = i >= 3;
         const a =
           angle.current * (outer ? 1 : -1.18) +
-          (outer ? (i - 3) / 6 : i / 3) * tau;
+          (outer ? (i - 3) / (cards.length - 3) : i / 3) * tau;
         const p = project(a, outer);
         node.style.transform =
           "translate3d(" +
@@ -258,7 +258,7 @@ export default function Universe({
             <ArrowLeft size={17} />
           </button>
           <small>
-            0{index + 1} / 0{cards.length}
+            {String(index + 1).padStart(2, "0")} / {cards.length}
           </small>
           <button aria-label="Next skill" onClick={() => choose(index + 1)}>
             <ArrowRight size={17} />

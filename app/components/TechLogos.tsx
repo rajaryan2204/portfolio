@@ -4,6 +4,12 @@ import React from "react";
 
 export function renderTechLogo(id: string, size = 24): React.ReactNode {
   switch (id) {
+    case "swift":
+    case "kotlin":
+      return <svg width={size} height={size} viewBox="0 0 32 32" aria-hidden="true">
+        <rect width="32" height="32" rx="8" fill={id === "swift" ? "#C44520" : "#7044BD"} />
+        <text x="16" y="21" textAnchor="middle" fontSize="14" fontWeight="bold" fill="white">{id === "swift" ? "Sw" : "Kt"}</text>
+      </svg>;
     case "typescript":
       return (
         <svg width={size} height={size} viewBox="0 0 32 32" fill="none" aria-hidden="true">

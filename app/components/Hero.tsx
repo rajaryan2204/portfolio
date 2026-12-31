@@ -81,8 +81,7 @@ export default function Hero() {
           </h1>
           <Typewriter />
           <p>
-            I build AI tools, full-stack apps and interactive 3D experiences. I
-            study engineering at SLIET.
+            I build native Mac apps, AI tools and interactive websites. My latest project is PixelRush, a game launcher for Apple Silicon.
           </p>
           <div className="hero-actions">
             <a className="solid-link" href="#projects">

@@ -26,7 +26,7 @@ export default async function Image() {
     >
       <div style={{ display: "flex", flexDirection: "column", width: 510 }}>
         <div style={{ display: "flex", fontSize: 26, color: "#585951" }}>
-          rajaryandev.vercel.app
+          rajaryancodes.me
         </div>
         <div
           style={{

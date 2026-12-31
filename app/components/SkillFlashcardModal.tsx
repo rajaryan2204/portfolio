@@ -157,12 +157,30 @@ export const SKILL_FLASHCARDS: SkillFlashcardData[] = [
     projects: ["InterviewX AI", "Mac Controller", "SLIET Hostel Hub"],
     highlights: ["Neon Postgres + Prisma", "Firebase & Firestore", "macOS System Automation"],
   },
+  {
+    id: "swift", title: "Swift & SwiftUI", short: "SW", category: "Native macOS",
+    accent: "#F26136", focusLabel: "SwiftUI · AppKit", runtimeLabel: "Apple Silicon",
+    summary: "I built PixelRush with SwiftUI for settings, AppKit for window management and Combine for live setup progress.",
+    filename: "Setup.swift", code: 'ProgressView("Preparing game", value: progress, total: 1)',
+    projects: ["PixelRush"], highlights: ["Guided setup", "Controller settings", "Graphics presets"],
+  },
+  {
+    id: "kotlin", title: "Kotlin", short: "KT", category: "Android",
+    accent: "#9466ED", focusLabel: "Local sockets", runtimeLabel: "Android",
+    summary: "I used Kotlin in SyncBridge to connect Android to macOS over local Wi-Fi and keep the clipboard in sync without a cloud server.",
+    filename: "Clipboard.kt", code: 'val text = clipboard.primaryClip?.getItemAt(0)?.text',
+    projects: ["SyncBridge"], highlights: ["Clipboard sync", "Local networking", "Media controls"],
+  },
 ];
 
 export function findFlashcardForSkill(skillLabel: string): SkillFlashcardData {
   const lower = skillLabel.toLowerCase();
   const match = SKILL_FLASHCARDS.find((card) => {
-    if (lower.includes("python") || lower.includes("yolo") || lower.includes("pyqt") || lower.includes("opencv")) {
+    if (/swift|appkit/.test(lower)) return card.id === "swift";
+    if (lower === "kotlin") return card.id === "kotlin";
+    if (/html|css/.test(lower)) return card.id === "react-nextjs";
+    if (/riverpod|cloud messaging/.test(lower)) return card.id === "flutter-dart";
+    if (/pytorch|speechrecognition/.test(lower) || lower.includes("python") || lower.includes("yolo") || lower.includes("pyqt") || lower.includes("opencv")) {
       return card.id === "python";
     }
     if (lower.includes("typescript")) return card.id === "typescript";
@@ -221,7 +239,7 @@ export default function SkillFlashcardModal({
         <div className="space-y-4">
           <div className="flex items-center justify-between pr-12 text-[10px] sm:text-[11px] font-mono uppercase tracking-[0.14em] sm:tracking-[0.2em] text-foreground-subtle whitespace-nowrap gap-2">
             <span>
-              0{idx + 1} / 0{SKILL_FLASHCARDS.length} · CARD
+              {String(idx + 1).padStart(2, "0")} / {SKILL_FLASHCARDS.length} · CARD
             </span>
             <span style={{ color: activeCard.accent }} className="font-semibold">
               {flipped ? "CODE & PROJECTS" : "ABOUT SKILL"}

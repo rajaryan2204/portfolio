@@ -85,6 +85,7 @@ export default function Projects() {
     });
   }, [repositories, repoFilter]);
 
+  const pixelRush = PROJECTS.find(p => p.id === "pixelrush")!;
   const featured = [PROJECTS[3], PROJECTS[0], PROJECTS[1]];
 
   return (
@@ -92,6 +93,15 @@ export default function Projects() {
       <div className="space-y-14">
         <div>
           <Gallery projects={featured} onSelect={setSelectedProject} />
+          <button type="button" onClick={() => setSelectedProject(pixelRush)}
+            className="flex items-center gap-4 text-left w-full py-5 border-b border-border hover:text-accent">
+            <pixelRush.icon size={24} className="text-accent shrink-0" />
+            <span className="flex flex-wrap items-baseline gap-x-4">
+              <strong className="text-xl">PixelRush</strong>
+              <span className="text-sm">{pixelRush.role} · SwiftUI &amp; AppKit</span>
+            </span>
+            <ArrowUpRight className="ml-auto shrink-0" size={20} />
+          </button>
           <button
             className="archive-toggle"
             aria-controls="more-projects"
@@ -101,12 +111,12 @@ export default function Projects() {
             {expanded
               ? "Hide other projects"
               : "Explore " +
-                (PROJECTS.length - featured.length) +
+                (PROJECTS.length - featured.length - 1) +
                 " more projects"}{" "}
             <ArrowUpRight size={18} />
           </button>
           <div id="more-projects" hidden={!expanded}>
-            {PROJECTS.filter((p) => !featured.includes(p)).map((p) => (
+            {PROJECTS.filter((p) => p !== pixelRush && !featured.includes(p)).map((p) => (
               <button key={p.id} onClick={() => setSelectedProject(p)}>
                 <p.icon size={22} />
                 <strong>{p.title}</strong>
@@ -309,17 +319,17 @@ export default function Projects() {
                     className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-full bg-accent text-white text-xs font-mono font-semibold hover:bg-accent-hover transition-colors"
                   >
                     <Globe className="w-3.5 h-3.5" />
-                    <span>Open Live App</span>
+                    <span>{selectedProject.id === "pixelrush" ? "Visit PixelRush" : "Open Live App"}</span>
                     <ArrowUpRight className="w-3.5 h-3.5" />
                   </a>
                 </Magnetic>
               ) : (
                 <span className="text-xs font-mono text-foreground-subtle">
-                  Desktop / Mobile Repository Build
+                  {selectedProject.githubUrl ? "Project repository" : "Mobile app · Case study"}
                 </span>
               )}
 
-              <Magnetic>
+              {selectedProject.githubUrl && <Magnetic>
                 <a
                   href={selectedProject.githubUrl}
                   target="_blank"
@@ -329,7 +339,7 @@ export default function Projects() {
                   <Github className="w-3.5 h-3.5" />
                   <span>View GitHub Source ↗</span>
                 </a>
-              </Magnetic>
+              </Magnetic>}
             </div>
           </div>
         )}

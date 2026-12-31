@@ -5,7 +5,7 @@ const tech = profile.skills;
 const topics = {
   about: [
     "about who bio introduction introduce yourself background hello hi kaun kon profile",
-    "Raj Aryan is an engineering student at SLIET in Longowal, India. He builds AI tools, full-stack apps and interactive 3D sites.",
+    "Raj Aryan is an engineering student at SLIET in Longowal, India. He builds native Mac apps, AI tools and interactive 3D sites.",
     "#about",
     "About Raj",
   ],
@@ -31,7 +31,7 @@ const topics = {
   ],
   projects: [
     "work portfolio project projects apps examples build builds built made banaya show best featured",
-    "Start with InterviewX AI for full-stack work, TechFest 3D for interactive graphics, or ArogyaDesk for multilingual patient intake. Ask about any one for its stack.",
+    "Try PixelRush for native macOS development, InterviewX AI for full-stack work, TechFest 3D for interactive graphics, or ArogyaDesk for multilingual patient intake. Ask about any one for its stack.",
     "#projects",
     "Explore projects",
   ],
@@ -166,8 +166,8 @@ export function ask(input: string, previous?: string): Answer {
       : p.summary;
     return {
       text: p.title + " — " + detail + " Stack · " + p.stack + ".",
-      href: source ? p.githubUrl : p.liveUrl,
-      label: source ? "View source" : "Open demo",
+      href: (source && p.githubUrl) || p.liveUrl || "#projects",
+      label: source && p.githubUrl ? "View source" : p.liveUrl ? "Visit project" : "Browse projects",
       project: p.id,
     };
   }
@@ -178,6 +178,7 @@ export function ask(input: string, previous?: string): Answer {
         [
           "ai",
           "3d",
+          "swift", "swiftui", "appkit", "macos",
           "flutter",
           "python",
           "react",

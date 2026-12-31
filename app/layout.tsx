@@ -4,12 +4,12 @@ import "./studio.css";
 import { profile } from "@/data/profile";
 import { StudioProvider } from "./components/StudioContext";
 
-const SITE_URL = "https://rajaryandev.vercel.app";
+const SITE_URL = "https://rajaryancodes.me";
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
   title: `${profile.displayName} — Creative Engineer & AI Systems`,
-  description: `Portfolio of ${profile.displayName} (SLIET Longowal). Crafting interactive 3D WebGL experiences, computer vision pipelines, voice AI, and full-stack software.`,
+  description: `Portfolio of ${profile.displayName} (SLIET Longowal). Native macOS apps, interactive 3D WebGL experiences, computer vision pipelines, voice AI, and full-stack software.`,
   keywords: [
     profile.displayName,
     "Raj Aryan",
@@ -18,6 +18,7 @@ export const metadata: Metadata = {
     "Software Developer",
     "AI Developer",
     "Computer Vision",
+    "PixelRush", "SwiftUI", "SLIET Hostel Hub", "RajJarvis",
     "VisionX",
     "SyncBridge",
     "SLIET Voice",

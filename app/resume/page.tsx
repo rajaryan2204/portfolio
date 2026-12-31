@@ -1,5 +1,6 @@
 "use client";
 
+import resume from "@/data/resume.json";
 import Link from "next/link";
 import { ArrowLeft, Printer, Mail, Github, Linkedin, Globe } from "lucide-react";
 import { motion } from "framer-motion";
@@ -25,6 +26,7 @@ export default function ResumePage() {
           </Link>
         </Magnetic>
 
+        <a href="/Raj_Aryan_Resume.pdf" download className="underline font-semibold text-sm">Download PDF</a>
         <Magnetic>
           <button
             type="button"
@@ -50,7 +52,7 @@ export default function ResumePage() {
                 Raj Aryan
               </h1>
               <p className="text-sm font-medium text-[#56534C]">
-                Instrumentation &amp; Control Engineering Student · Software Developer
+                Software Developer · macOS, Full-Stack Web &amp; AI
               </p>
             </div>
             <span className="text-xs font-mono text-[#7B766C]">
@@ -74,9 +76,9 @@ export default function ResumePage() {
               <span>linkedin.com/in/raj-aryan2204</span>
             </a>
             <span>·</span>
-            <a href="https://rajaryandev.vercel.app" target="_blank" rel="noopener noreferrer" className="hover:text-[#E64820] flex items-center gap-1 underline">
+            <a href="https://rajaryancodes.me" target="_blank" rel="noopener noreferrer" className="hover:text-[#E64820] flex items-center gap-1 underline">
               <Globe className="w-3 h-3" />
-              <span>rajaryandev.vercel.app</span>
+              <span>rajaryancodes.me</span>
             </a>
           </div>
         </header>
@@ -103,125 +105,31 @@ export default function ResumePage() {
           </p>
         </section>
 
+        <section className="space-y-4">
+          <h2 className="font-mono font-bold uppercase tracking-widest text-[#963713] border-b pb-1 text-sm">Selected projects</h2>
+          {resume.projects.map(project => (
+            <article key={project.title} className="break-inside-avoid">
+              <div className="flex items-baseline flex-wrap gap-x-3">
+                <h3 className="font-bold">{project.title}</h3>
+                <span className="text-sm text-[#56534C]">{project.role}</span>
+                {Object.entries(project.links).map(([name,url]) => url &&
+                  <a key={name} href={url} className="underline text-xs text-[#963713]">{name}</a>)}
+              </div>
+              <p className="text-sm leading-relaxed mt-1">{project.description}</p>
+            </article>
+          ))}
+        </section>
+        <section className="space-y-2 break-inside-avoid">
+          <h2 className="font-mono font-bold uppercase tracking-widest text-[#963713] border-b pb-1 text-sm">Technical skills</h2>
+          {resume.skills.map(([name,items]) => <p key={name} className="text-sm"><strong>{name}</strong> · {items}</p>)}
+        </section>
+        <section className="space-y-2 break-inside-avoid">
+          <h2 className="font-mono font-bold uppercase tracking-widest text-[#963713] border-b pb-1 text-sm">Achievements</h2>
+          {resume.achievements.map(line => <p key={line} className="text-sm">{line}</p>)}
+        </section>
         <section className="space-y-2">
           <h2 className="text-xs font-mono font-bold uppercase tracking-[0.2em] text-[#E64820] border-b border-[#D8D3C6] pb-1">
-            Technical Skills
-          </h2>
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-xs leading-relaxed pt-1">
-            <div>
-              <span className="font-bold text-[#121210]">Programming Languages:</span>
-              <p className="text-[#56534C] font-mono">TypeScript, JavaScript, Python, Dart, C, C++, SQL</p>
-            </div>
-            <div>
-              <span className="font-bold text-[#121210]">Web &amp; 3D Engineering:</span>
-              <p className="text-[#56534C] font-mono">Next.js (App Router), React, Three.js / R3F, GSAP, Tailwind CSS, FastAPI</p>
-            </div>
-            <div>
-              <span className="font-bold text-[#121210]">Mobile &amp; AI Systems:</span>
-              <p className="text-[#56534C] font-mono">Flutter &amp; Material 3, OpenCV, YOLOv8, PyQt6, Control Systems, Microcontrollers</p>
-            </div>
-            <div>
-              <span className="font-bold text-[#121210]">Databases &amp; DevOps:</span>
-              <p className="text-[#56534C] font-mono">PostgreSQL (Neon), Firebase &amp; Firestore, Docker, Git, GitHub, Linux, Vercel</p>
-            </div>
-          </div>
-        </section>
-
-        <section className="space-y-3">
-          <h2 className="text-xs font-mono font-bold uppercase tracking-[0.2em] text-[#E64820] border-b border-[#D8D3C6] pb-1">
-            Featured Engineering Projects
-          </h2>
-
-          <div className="space-y-3.5 pt-1">
-            <div className="space-y-1">
-              <div className="flex flex-col sm:flex-row sm:items-baseline justify-between gap-1">
-                <h3 className="text-sm font-semibold text-[#121210]">
-                  TechFest 3D <span className="text-[#7B766C] font-normal font-mono text-xs">| Next.js, Three.js, React Three Fiber, GSAP</span>
-                </h3>
-                <div className="flex items-center gap-2 text-xs font-mono">
-                  <a href="https://techfest-3d-pi.vercel.app" target="_blank" rel="noopener noreferrer" className="underline hover:text-[#E64820]">Live Demo ↗</a>
-                  <span>·</span>
-                  <a href="https://github.com/rajaryan2204/techfest-3d" target="_blank" rel="noopener noreferrer" className="underline hover:text-[#E64820]">Source ↗</a>
-                </div>
-              </div>
-              <ul className="text-xs text-[#56534C] list-disc pl-4 space-y-0.5 leading-relaxed">
-                <li>Engineered an interactive 3D WebGL portal for college techfest with cinematic Three.js viewports and GSAP scroll timelines.</li>
-                <li>Built dynamic workshop registration, event browsing, and sponsor modules with Tailwind CSS and Next.js.</li>
-              </ul>
-            </div>
-
-            <div className="space-y-1">
-              <div className="flex flex-col sm:flex-row sm:items-baseline justify-between gap-1">
-                <h3 className="text-sm font-semibold text-[#121210]">
-                  ArogyaDesk (SIH 2026) <span className="text-[#7B766C] font-normal font-mono text-xs">| Next.js, Indic Voice NLP, AYUSH + Modern Triage</span>
-                </h3>
-                <div className="flex items-center gap-2 text-xs font-mono">
-                  <a href="https://patient-case-taking-app.vercel.app" target="_blank" rel="noopener noreferrer" className="underline hover:text-[#E64820]">Live Demo ↗</a>
-                  <span>·</span>
-                  <a href="https://github.com/rajaryan2204/arogyadesk-sih2026" target="_blank" rel="noopener noreferrer" className="underline hover:text-[#E64820]">Source ↗</a>
-                </div>
-              </div>
-              <ul className="text-xs text-[#56534C] list-disc pl-4 space-y-0.5 leading-relaxed">
-                <li>Developed for SIH 2026 PS 26047 (Ministry of Ayush / AIIA) to solve OPD overcrowding by reducing intake time from 8 mins to 45s.</li>
-                <li>Implemented 13 Indic language voice/touch intake, Prakriti &amp; Ashtavidha Ayurvedic triage, and ABDM FHIR R4 compliance.</li>
-              </ul>
-            </div>
-
-            <div className="space-y-1">
-              <div className="flex flex-col sm:flex-row sm:items-baseline justify-between gap-1">
-                <h3 className="text-sm font-semibold text-[#121210]">
-                  SLIET Hostel Hub <span className="text-[#7B766C] font-normal font-mono text-xs">| Flutter, Dart, Firebase, Riverpod</span>
-                </h3>
-                <a href="https://github.com/rajaryan2204/sliet_hostel_hub" target="_blank" rel="noopener noreferrer" className="text-xs font-mono underline hover:text-[#E64820]">Source ↗</a>
-              </div>
-              <ul className="text-xs text-[#56534C] list-disc pl-4 space-y-0.5 leading-relaxed">
-                <li>Created a Flutter mobile app for hostel administration and students with Material 3 UI and Riverpod state management.</li>
-                <li>Integrated Firebase Auth, Firestore real-time complaints tracking, mess menus, and push notifications.</li>
-              </ul>
-            </div>
-
-            <div className="space-y-1">
-              <div className="flex flex-col sm:flex-row sm:items-baseline justify-between gap-1">
-                <h3 className="text-sm font-semibold text-[#121210]">
-                  InterviewX AI <span className="text-[#7B766C] font-normal font-mono text-xs">| Next.js 15, FastAPI, Python, PostgreSQL, Docker</span>
-                </h3>
-                <a href="https://interviewx-ai-one.vercel.app" target="_blank" rel="noopener noreferrer" className="text-xs font-mono underline hover:text-[#E64820]">Live Demo ↗</a>
-              </div>
-              <ul className="text-xs text-[#56534C] list-disc pl-4 space-y-0.5 leading-relaxed">
-                <li>Built an AI interview platform for coding and system design mock interviews with real-time speech evaluation.</li>
-                <li>Architected an asynchronous FastAPI + SQLAlchemy 2.0 backend with PostgreSQL 16 and Docker containerization.</li>
-              </ul>
-            </div>
-
-            <div className="space-y-1">
-              <div className="flex flex-col sm:flex-row sm:items-baseline justify-between gap-1">
-                <h3 className="text-sm font-semibold text-[#121210]">
-                  SLIET Voice (CampusVoice) <span className="text-[#7B766C] font-normal font-mono text-xs">| Next.js, TypeScript, Prisma, PostgreSQL</span>
-                </h3>
-                <a href="https://www.slietvoice.in" target="_blank" rel="noopener noreferrer" className="text-xs font-mono underline hover:text-[#E64820]">Live Demo ↗</a>
-              </div>
-              <ul className="text-xs text-[#56534C] list-disc pl-4 space-y-0.5 leading-relaxed">
-                <li>Built a full-stack grievance escalation and live campus polling portal for SLIET students with role-based moderation.</li>
-              </ul>
-            </div>
-
-            <div className="space-y-1">
-              <div className="flex flex-col sm:flex-row sm:items-baseline justify-between gap-1">
-                <h3 className="text-sm font-semibold text-[#121210]">
-                  VisionX &amp; SyncBridge <span className="text-[#7B766C] font-normal font-mono text-xs">| Python, PyQt6, YOLOv8, TypeScript, Android/macOS</span>
-                </h3>
-                <a href="https://github.com/rajaryan2204/VisionX" target="_blank" rel="noopener noreferrer" className="text-xs font-mono underline hover:text-[#E64820]">GitHub ↗</a>
-              </div>
-              <ul className="text-xs text-[#56534C] list-disc pl-4 space-y-0.5 leading-relaxed">
-                <li>Engineered VisionX for real-time YOLOv8 object tracking (sub-30ms inference) and SyncBridge for sub-50ms Android–macOS clipboard sync.</li>
-              </ul>
-            </div>
-          </div>
-        </section>
-
-        <section className="space-y-2">
-          <h2 className="text-xs font-mono font-bold uppercase tracking-[0.2em] text-[#E64820] border-b border-[#D8D3C6] pb-1">
-            Competitions &amp; Certifications
+            Certifications
           </h2>
           <div className="space-y-1.5 pt-1 text-xs leading-relaxed">
             <div className="flex justify-between gap-2">
