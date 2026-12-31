@@ -60,7 +60,6 @@
       "title": "SLIET Voice",
       "role": "Campus feedback and news",
       "links": {
-        "Live demo": "https://www.slietvoice.in",
         "GitHub": "https://github.com/rajaryan2204/slietvoice"
       },
       "description": "Implemented anonymous reporting, verified polls and role-based moderation. Used Prisma and PostgreSQL to track escalations and display trends on campus dashboards."

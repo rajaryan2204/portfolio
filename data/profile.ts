@@ -177,7 +177,7 @@ export const profile: Profile = {
     "techfest-3d": "https://techfest-3d-pi.vercel.app",
     "arogyadesk-sih2026": "https://patient-case-taking-app.vercel.app",
     "interviewx-ai": "https://interviewx.in",
-    "slietvoice": "https://www.slietvoice.in",
+    "slietvoice": "https://github.com/rajaryan2204/slietvoice",
     "VisionX": "https://github.com/rajaryan2204/VisionX",
     "SyncBridge": "https://github.com/rajaryan2204/SyncBridge",
     "RajJarvis": "https://github.com/rajaryan2204/RajJarvis",

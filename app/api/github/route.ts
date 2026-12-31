@@ -48,7 +48,7 @@ const CURATED_REPOSITORIES: GitHubRepository[] = [
     formattedDate: "Updated recently",
     fork: false,
     archived: false,
-    homepage: "https://www.slietvoice.in",
+    homepage: "https://github.com/rajaryan2204/slietvoice",
   },
   {
     id: 105,

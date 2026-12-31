@@ -128,7 +128,7 @@ export const PROJECTS: ProjectEntry[] = [
       "Live Campus Polls",
       "Verified News Board",
     ],
-    liveUrl: "https://www.slietvoice.in",
+    liveUrl: "https://github.com/rajaryan2204/slietvoice",
     githubUrl: "https://github.com/rajaryan2204/slietvoice",
     icon: Globe,
     gradient: "from-[#F59E0B]/25 via-[#FF5226]/15 to-transparent",
